@@ -5,12 +5,12 @@
     "date": "2024-02-10"
   },
   "coverage": {
-    "classified_share": 0.9845,
+    "classified_share": 0.9839,
     "lines_excluded_share": 0.9644,
     "notes": [
       "GitHub counts some private contributions that this token could not find; they are only included in the contributions total."
     ],
-    "unclassified_share": 0.0155
+    "unclassified_share": 0.0161
   },
   "longest_streak": {
     "days": 20,
@@ -2063,7 +2063,7 @@
     "2026-12": {
       "collaborative": 1,
       "commits": 82,
-      "contributions": 52,
+      "contributions": 53,
       "days_covered": 19,
       "lines_changed": {
         "CSS": 922,
@@ -2073,11 +2073,11 @@
       },
       "lines_excluded": 3209,
       "prs_merged": 20,
-      "prs_opened": 23,
+      "prs_opened": 24,
       "repos_contributed": {
         "external": 0,
         "org": 1,
-        "own": 4
+        "own": 5
       },
       "reviews": 1,
       "units_classified": 23,
@@ -2091,7 +2091,7 @@
     "own": 35
   },
   "repos_contributed_last_12_months": {
-    "external": 1,
+    "external": 0,
     "org": 16,
     "own": 8
   },
@@ -2829,7 +2829,7 @@
         "org": 16,
         "own": 8
       },
-      "restricted_contributions": 0,
+      "restricted_contributions": 1,
       "weekday_hour": {
         "Fri-00": 6,
         "Fri-01": 12,
@@ -2890,7 +2890,7 @@
         "Sat-20": 17,
         "Sat-21": 53,
         "Sat-22": 26,
-        "Sat-23": 18,
+        "Sat-23": 19,
         "Sun-00": 12,
         "Sun-01": 4,
         "Sun-02": 1,

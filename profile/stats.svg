@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="467" height="205" viewBox="0 0 467 205" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Cam Race&#39;s GitHub activity</title>
-  <desc id="desc">Contributions: 5,285 all time, 697 in the last 12 months; Commits, incl. PR branches: 4,865 all time, 1,311 in the last 12 months; Pull requests opened: 611 all time, 207 in the last 12 months; Pull requests merged: 566 all time, 186 in the last 12 months; Code reviews: 600 all time, 55 in the last 12 months; repositories contributed to: 94 all time, 25 in the last 12 months.</desc>
+  <desc id="desc">Contributions: 5,286 all time, 698 in the last 12 months; Commits, incl. PR branches: 4,865 all time, 1,311 in the last 12 months; Pull requests opened: 612 all time, 208 in the last 12 months; Pull requests merged: 566 all time, 186 in the last 12 months; Code reviews: 600 all time, 55 in the last 12 months; repositories contributed to: 94 all time, 24 in the last 12 months.</desc>
   <style>
     text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
     .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
@@ -16,16 +16,16 @@
   <text x="430" y="58" class="muted" text-anchor="end">Last 12 months</text>
   <circle cx="31" cy="75" r="4" fill="#88c0d0"/>
   <text x="45" y="79" class="label">Contributions</text>
-  <text x="300" y="79" class="value" text-anchor="end">5,285</text>
-  <text x="430" y="79" class="value" text-anchor="end">697</text>
+  <text x="300" y="79" class="value" text-anchor="end">5,286</text>
+  <text x="430" y="79" class="value" text-anchor="end">698</text>
   <circle cx="31" cy="93" r="4" fill="#81a1c1"/>
   <text x="45" y="97" class="label">Commits, incl. PR branches</text>
   <text x="300" y="97" class="value" text-anchor="end">4,865</text>
   <text x="430" y="97" class="value" text-anchor="end">1,311</text>
   <circle cx="31" cy="111" r="4" fill="#5e81ac"/>
   <text x="45" y="115" class="label">Pull requests opened</text>
-  <text x="300" y="115" class="value" text-anchor="end">611</text>
-  <text x="430" y="115" class="value" text-anchor="end">207</text>
+  <text x="300" y="115" class="value" text-anchor="end">612</text>
+  <text x="430" y="115" class="value" text-anchor="end">208</text>
   <circle cx="31" cy="129" r="4" fill="#a3be8c"/>
   <text x="45" y="133" class="label">Pull requests merged</text>
   <text x="300" y="133" class="value" text-anchor="end">566</text>
@@ -37,6 +37,6 @@
   <circle cx="31" cy="165" r="4" fill="#b48ead"/>
   <text x="45" y="169" class="label">Repositories contributed to</text>
   <text x="300" y="169" class="value" text-anchor="end">94</text>
-  <text x="430" y="169" class="value" text-anchor="end">25</text>
+  <text x="430" y="169" class="value" text-anchor="end">24</text>
   <text x="25" y="191" class="small">Since Jul 2019 · data to 19 Dec 2026 · public and private work</text>
 </svg>

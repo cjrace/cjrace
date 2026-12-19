@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="467" height="205" viewBox="0 0 467 205" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Coding habits by weekday and hour, all time</title>
-  <desc id="desc">Heatmap of 6,076 commits, pull requests and reviews since July 2019, by weekday and hour in UK time. Busiest day: Friday. Busiest time of day: 17:00. Busiest hour of the week: Thu 09:00.</desc>
+  <desc id="desc">Heatmap of 6,077 commits, pull requests and reviews since July 2019, by weekday and hour in UK time. Busiest day: Friday. Busiest time of day: 17:00. Busiest hour of the week: Thu 09:00.</desc>
   <style>
     text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
     .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
@@ -210,7 +210,7 @@
   <rect x="295" y="147.5" width="10" height="12.5" fill="#5e81ac"/>
   <rect x="307" y="144.9" width="10" height="15.1" fill="#5e81ac"/>
   <rect x="319" y="146.5" width="10" height="13.5" fill="#5e81ac"/>
-  <rect x="331" y="146.3" width="10" height="13.7" fill="#5e81ac"/>
+  <rect x="331" y="146.2" width="10" height="13.8" fill="#5e81ac"/>
   <text x="60" y="174" class="small" text-anchor="middle">00</text>
   <text x="132" y="174" class="small" text-anchor="middle">06</text>
   <text x="204" y="174" class="small" text-anchor="middle">12</text>
@@ -221,5 +221,5 @@
   <text x="350" y="122" class="big">Friday</text>
   <text x="350" y="146" class="muted">Busiest time of day</text>
   <text x="350" y="164" class="big">17:00–18:00</text>
-  <text x="25" y="191" class="small">All time, from Jul 2019 · 6,076 commits, PRs and reviews · UK time</text>
+  <text x="25" y="191" class="small">All time, from Jul 2019 · 6,077 commits, PRs and reviews · UK time</text>
 </svg>

@@ -30,6 +30,14 @@ class GraphQLError(Exception):
     """GraphQL returned errors in the response body."""
 
 
+def _graphql_rate_limited(response: httpx.Response) -> bool:
+    """GraphQL can report a used up limit as an error in a successful response."""
+    if response.status_code != 200 or response.request.url.path != "/graphql":
+        return False
+    errors = response.json().get("errors") or []
+    return any(e.get("type") in ("RATE_LIMITED", "RATE_LIMIT") for e in errors)
+
+
 class Client:
     def __init__(
         self,
@@ -58,7 +66,8 @@ class Client:
 
     def _rate_limit_wait(self, response: httpx.Response, attempt: int) -> float | None:
         """Seconds to wait before retrying, or None if this is not a rate limit."""
-        if response.status_code not in (403, 429):
+        graphql_limited = _graphql_rate_limited(response)
+        if response.status_code not in (403, 429) and not graphql_limited:
             return None
         headers = response.headers
         if "retry-after" in headers:
@@ -67,7 +76,7 @@ class Client:
             return max(float(headers["x-ratelimit-reset"]) - self._clock(), 0.0) + 1.0
         # A secondary limit can arrive with neither header; GitHub asks for at
         # least a minute, increasing each time.
-        if response.status_code == 429 or "rate limit" in response.text.lower():
+        if graphql_limited or response.status_code == 429 or "rate limit" in response.text.lower():
             return 60.0 * 2**attempt
         return None
 

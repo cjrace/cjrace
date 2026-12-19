@@ -1,5 +1,7 @@
 from datetime import UTC, date, datetime
 
+import pytest
+
 from mystats.history import History, MonthStats, Streak
 from mystats.models import (
     Commit,
@@ -84,6 +86,38 @@ def test_commit_counts_do_not_double_count_rebased_commits():
     commits = [Commit(repo="org/b", sha="rebased", authored_at=utc(2024, 5, 1, 7))]
     times = authored_commit_times(make_snapshot(pull_requests=[pr], commits=commits))
     assert times == [("org/b", utc(2024, 5, 1, 7))]
+
+
+@pytest.mark.parametrize(
+    ("repo", "commits", "expected"),
+    [
+        # My branch commit counts, and the squash commit does not.
+        ("org/b", [("cjrace", 1)], [1]),
+        # Commits not read on this run: still left out.
+        ("org/b", None, []),
+        # None of the branch commits is linked to me, so the squash commit is all there is.
+        ("org/b", [(None, 1)], [2]),
+        # Never read for excluded repositories.
+        (EXCLUDED, None, [2]),
+    ],
+)
+def test_commit_counts_do_not_double_count_squashed_commits(repo, commits, expected):
+    pr = PullRequest(
+        repo=repo,
+        number=1,
+        created_at=utc(2024, 5, 1, 9),
+        merged_at=utc(2024, 5, 2, 9),
+        merge_commit_sha="squash",
+        commits=None
+        if commits is None
+        else [
+            PullRequestCommit(sha=f"c{day}", authored_at=utc(2024, 5, day, 8), author_login=login)
+            for login, day in commits
+        ],
+    )
+    squash = Commit(repo=repo, sha="squash", authored_at=utc(2024, 5, 2, 9))
+    times = authored_commit_times(make_snapshot(pull_requests=[pr], commits=[squash]))
+    assert [when.day for _, when in times] == expected
 
 
 def test_unreadable_and_excluded_work_is_tracked_separately():

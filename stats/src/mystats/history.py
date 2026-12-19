@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 SCHEMA_VERSION = 1
 # Bump when the attribution method changes; the history is then rebuilt.
-METHODOLOGY_VERSION = 2
+METHODOLOGY_VERSION = 3
 
 
 class RepoCounts(BaseModel):

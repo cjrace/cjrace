@@ -96,3 +96,17 @@ def test_graphql_errors_raise(client):
     )
     with pytest.raises(GraphQLError, match="bad field"):
         client.graphql("query { x }", {})
+
+
+@respx.mock
+def test_waits_out_a_graphql_rate_limit_reported_as_success(client, sleeps):
+    limited = httpx.Response(
+        200,
+        headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1030"},
+        json={"errors": [{"type": "RATE_LIMITED", "message": "API rate limit exceeded"}]},
+    )
+    respx.post(f"{BASE_URL}/graphql").mock(
+        side_effect=[limited, httpx.Response(200, json={"data": {"x": 1}})]
+    )
+    assert client.graphql("query { x }", {}) == {"x": 1}
+    assert sleeps == [31.0]

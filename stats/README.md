@@ -13,7 +13,7 @@ Private and organisation work is included only as totals. The build stops withou
 **Activity**
 
 - **Contributions** are GitHub's own calendar total. Private work is included if that is switched on in my profile settings.
-- **Commits** are those on default branches plus those inside my merged pull requests. This is usually higher than GitHub's count, because a squash merge leaves only one commit on the default branch.
+- **Commits** are those on default branches plus those inside my merged pull requests. The commit added by a squash merge is left out, as the commits it combines are already counted. This is usually higher than GitHub's count, because a squash merge leaves only one commit on the default branch.
 - **Reviews** are counted once for each pull request, as GitHub does.
 - **Last 12 months** is this month and the 11 before it.
 - **Repositories contributed to** are those with a commit, pull request or review from me.
@@ -38,11 +38,11 @@ Private and organisation work is included only as totals. The build stops withou
 - Commits outside a pull request are only seen on default branches. If they arrive there after the month they were written in has ended, their lines are not counted.
 - A commit is missed if its pull request takes more than about a year to merge.
 - A merged pull request's lines are all credited to me, even if someone else helped.
-- GitHub lists at most 100 repositories a year for commits, 300 files for a commit and 3,000 for a pull request.
+- GitHub lists at most 100 repositories a year for commits, 300 files for a commit, and 250 commits and 3,000 files for a pull request.
 
 ## The history file
 
-Counts for a month or year can go up but never down. They can go up after it ends when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository, and the weekly run keeps counts from a run by hand that could read more. The exception is repositories contributed to in the last 12 months, which is worked out afresh each time. The longest streak and busiest day work the same way. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
+Counts for a month or year can go up but never down. They can go up after it ends when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository, and the weekly run keeps counts from a run by hand that could read more. The exception is repositories contributed to in the last 12 months, which is worked out afresh each time. The longest streak and busiest day never go down either. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
 
 Changing what is counted therefore does not fully apply to finished months and years. To recalculate everything, increase `METHODOLOGY_VERSION` in [`history.py`](src/mystats/history.py). The next run then makes thousands of requests, and loses detail for repositories I can no longer read.
 

@@ -20,7 +20,7 @@ from mystats.history import (
     merge,
 )
 from mystats.languages import classify, language_color
-from mystats.models import DetailWindow, FileChange, Snapshot
+from mystats.models import DetailWindow, FileChange, PullRequest, Snapshot
 
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
@@ -68,11 +68,28 @@ def contribution_units(snapshot: Snapshot) -> list[Unit]:
     return units
 
 
+def _squash_is_counted_elsewhere(pr: PullRequest) -> bool:
+    """Whether a merged pull request's merge or squash commit would be a second count.
+
+    A run does not read the commits of older pull requests. Their squash commits are
+    still left out, or later runs would add back what a full read had removed.
+    Excluded repositories never have their pull request commits read, so keep theirs.
+    """
+    if pr.commits is None:
+        return not is_excluded(pr.repo)
+    return any(c.authored_at and (c.author_login or "").lower() == USERNAME for c in pr.commits)
+
+
 def authored_commit_times(snapshot: Snapshot) -> list[tuple[str, datetime]]:
     """Distinct commits authored by the user, as (repo, author time)."""
     seen_shas: set[str] = set()
     seen_times: set[tuple[str, datetime]] = set()
     result = []
+    squashes = {
+        (pr.repo, pr.merge_commit_sha)
+        for pr in snapshot.pull_requests
+        if pr.merged_at and _squash_is_counted_elsewhere(pr)
+    }
 
     def add(repo: str, sha: str, when: datetime) -> None:
         if sha in seen_shas or (repo, when) in seen_times:
@@ -82,7 +99,8 @@ def authored_commit_times(snapshot: Snapshot) -> list[tuple[str, datetime]]:
         result.append((repo, when))
 
     for commit in snapshot.commits:
-        add(commit.repo, commit.sha, commit.authored_at)
+        if (commit.repo, commit.sha) not in squashes:
+            add(commit.repo, commit.sha, commit.authored_at)
     for pr in snapshot.pull_requests:
         for commit in pr.commits or []:
             if commit.authored_at and (commit.author_login or "").lower() == USERNAME:

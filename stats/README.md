@@ -72,4 +72,4 @@ The workflow reads GitHub with a fine-grained personal access token, saved as th
 - **Repository access:** all repositories
 - **Permissions:** `Contents` and `Pull requests`, both read-only
 
-That covers all public repositories and my own private ones. A fine-grained token only works for one owner, so new work in an organisation's private repositories only counts towards contributions. The run prints a note if it could not read something.
+That covers all public repositories and my own private ones. A fine-grained token only works for one owner, so new work in an organisation's private repositories only counts towards contributions. To include it, run the tool by hand with a token that can read those repositories, on or after the 1st of the next month and before that month's first Sunday run. The run prints a note if it could not read something.

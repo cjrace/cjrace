@@ -2,7 +2,8 @@ name: Update README cards
 
 on:
   schedule:
-    - cron: "0 0 * * 0" # Sundays at 00:00 UTC
+    # In the evening, so there is time to run it by hand first on the 1st of a month.
+    - cron: "0 20 * * 0" # Sundays at 20:00 UTC
   workflow_dispatch:
 
 permissions:

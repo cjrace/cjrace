@@ -10,10 +10,7 @@
     .muted { font-size: 11px; fill: #8f9cb3; }
     .small { font-size: 11px; fill: #8f9cb3; }
   </style>
-  <rect x="0.5" y="0.5" rx="4.5" width="{{ width - 1 }}" height="{{ height - 1 }}" fill="#2e3440" stroke="#e4e2e2"/>
-  <text x="25" y="35" class="header">{{ heading }}</text>
-{% block body %}{% endblock %}
-{% for line in footer_lines %}
-  <text x="25" y="{{ height - 14 - (footer_lines | length - 1 - loop.index0) * 14 }}" class="small">{{ line }}</text>
-{% endfor %}
+{% for card in cards %}
+{{ card | safe }}
+{%- endfor %}
 </svg>

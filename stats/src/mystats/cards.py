@@ -1,4 +1,8 @@
-"""Render the static GitHub profile cards from a :class:`PublicSummary`."""
+"""Draw the profile cards from a :class:`PublicSummary`.
+
+All four cards share one image, so that the gaps between them are exact at any
+size. There is one arrangement for wide screens and one for phones.
+"""
 
 from __future__ import annotations
 
@@ -11,8 +15,25 @@ from mystats.stats import WEEKDAYS, PublicSummary
 
 WIDTH = 467
 HEIGHT = 205
-TALL_WIDTH = 227  # two tall cards fill the space of two wide cards side by side
-TALL_HEIGHT = 420  # two wide cards and the gap between them
+TALL_WIDTH = 228
+GAP = WIDTH - 2 * TALL_WIDTH  # so two tall cards are as wide as one wide card
+TALL_HEIGHT = 2 * HEIGHT + GAP  # and one tall card is as high as two wide cards
+
+# Top left corner of each card.
+LAYOUTS = {
+    "cards-wide.svg": {
+        "stats": (0, 0),
+        "habits": (0, HEIGHT + GAP),
+        "records": (WIDTH + GAP, 0),
+        "top-langs": (WIDTH + TALL_WIDTH + 2 * GAP, 0),
+    },
+    "cards-phone.svg": {
+        "stats": (0, 0),
+        "habits": (0, HEIGHT + GAP),
+        "top-langs": (0, 2 * (HEIGHT + GAP)),
+        "records": (TALL_WIDTH + GAP, 2 * (HEIGHT + GAP)),
+    },
+}
 HEAT_COLORS = ("#3b4252", "#5e81ac", "#81a1c1", "#88c0d0", "#8fbcbb")
 STAT_COLORS = ("#88c0d0", "#81a1c1", "#5e81ac", "#a3be8c", "#ebcb8b", "#b48ead")
 FULL_WEEKDAYS = {
@@ -245,11 +266,24 @@ def records_context(summary: PublicSummary) -> dict:
 def render_cards(summary: PublicSummary) -> dict[str, str]:
     env = _env()
     contexts = {
-        "stats.svg": stats_context(summary),
-        "top-langs.svg": languages_context(summary),
-        "habits.svg": habits_context(summary),
-        "records.svg": records_context(summary),
+        "stats": stats_context(summary),
+        "habits": habits_context(summary),
+        "top-langs": languages_context(summary),
+        "records": records_context(summary),
     }
-    return {
-        name: env.get_template(f"{name}.j2").render(**context) for name, context in contexts.items()
-    }
+    images = {}
+    for name, layout in LAYOUTS.items():
+        cards = [
+            env.get_template(f"{card}.svg.j2").render(**contexts[card], x=x, y=y)
+            for card, (x, y) in layout.items()
+        ]
+        images[name] = env.get_template("cards.svg.j2").render(
+            width=max(x + contexts[card]["width"] for card, (x, _) in layout.items()),
+            height=max(y + contexts[card]["height"] for card, (_, y) in layout.items()),
+            title=f"{DISPLAY_NAME}'s GitHub statistics",
+            desc=" ".join(
+                f"{contexts[card]['title']}: {contexts[card]['desc']}" for card in layout
+            ),
+            cards=cards,
+        )
+    return images

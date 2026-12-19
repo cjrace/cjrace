@@ -27,11 +27,9 @@ def test_rebuilding_is_byte_identical_and_names_no_repository(run, tmp_path, sna
     assert run() == 0
     first = written(tmp_path)
     assert sorted(first) == [
+        "cards-phone.svg",
+        "cards-wide.svg",
         "data/github-history.json",
-        "habits.svg",
-        "records.svg",
-        "stats.svg",
-        "top-langs.svg",
     ]
     assert run() == 0
     assert written(tmp_path) == first

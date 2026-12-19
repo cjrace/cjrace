@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="467" height="205" viewBox="0 0 467 205" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Coding habits by weekday and hour, all time</title>
-  <desc id="desc">Heatmap of 5,915 commits, pull requests and reviews since July 2019, by weekday and hour in UK time. Busiest day: Friday. Busiest time of day: 17:00. Busiest hour of the week: Thu 09:00.</desc>
+  <desc id="desc">Heatmap of 6,076 commits, pull requests and reviews since July 2019, by weekday and hour in UK time. Busiest day: Friday. Busiest time of day: 17:00. Busiest hour of the week: Thu 09:00.</desc>
   <style>
     text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
     .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
@@ -74,17 +74,17 @@
   <rect x="151" y="74" width="10" height="10" rx="2" fill="#5e81ac"/>
   <rect x="163" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
   <rect x="175" y="74" width="10" height="10" rx="2" fill="#8fbcbb"/>
-  <rect x="187" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
+  <rect x="187" y="74" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="199" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
   <rect x="211" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
-  <rect x="223" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
+  <rect x="223" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="235" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="247" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="259" y="74" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="271" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="283" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="295" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
-  <rect x="307" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
+  <rect x="307" y="74" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="319" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
   <rect x="331" y="74" width="10" height="10" rx="2" fill="#81a1c1"/>
   <text x="25" y="95" class="small">Thu</text>
@@ -124,11 +124,11 @@
   <rect x="151" y="98" width="10" height="10" rx="2" fill="#5e81ac"/>
   <rect x="163" y="98" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="175" y="98" width="10" height="10" rx="2" fill="#81a1c1"/>
-  <rect x="187" y="98" width="10" height="10" rx="2" fill="#88c0d0"/>
+  <rect x="187" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="199" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="211" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="223" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
-  <rect x="235" y="98" width="10" height="10" rx="2" fill="#88c0d0"/>
+  <rect x="235" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="247" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="259" y="98" width="10" height="10" rx="2" fill="#8fbcbb"/>
   <rect x="271" y="98" width="10" height="10" rx="2" fill="#81a1c1"/>
@@ -149,7 +149,7 @@
   <rect x="151" y="110" width="10" height="10" rx="2" fill="#5e81ac"/>
   <rect x="163" y="110" width="10" height="10" rx="2" fill="#5e81ac"/>
   <rect x="175" y="110" width="10" height="10" rx="2" fill="#81a1c1"/>
-  <rect x="187" y="110" width="10" height="10" rx="2" fill="#81a1c1"/>
+  <rect x="187" y="110" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="199" y="110" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="211" y="110" width="10" height="10" rx="2" fill="#81a1c1"/>
   <rect x="223" y="110" width="10" height="10" rx="2" fill="#88c0d0"/>
@@ -187,30 +187,30 @@
   <rect x="307" y="122" width="10" height="10" rx="2" fill="#88c0d0"/>
   <rect x="319" y="122" width="10" height="10" rx="2" fill="#81a1c1"/>
   <rect x="331" y="122" width="10" height="10" rx="2" fill="#81a1c1"/>
-  <rect x="55" y="147.7" width="10" height="12.3" fill="#5e81ac"/>
-  <rect x="67" y="152.0" width="10" height="8.0" fill="#5e81ac"/>
-  <rect x="79" y="158.5" width="10" height="1.5" fill="#5e81ac"/>
-  <rect x="91" y="158.9" width="10" height="1.1" fill="#5e81ac"/>
-  <rect x="103" y="159.6" width="10" height="0.4" fill="#5e81ac"/>
-  <rect x="115" y="159.8" width="10" height="0.2" fill="#5e81ac"/>
-  <rect x="127" y="159.8" width="10" height="0.2" fill="#5e81ac"/>
-  <rect x="139" y="157.5" width="10" height="2.5" fill="#5e81ac"/>
-  <rect x="151" y="153.6" width="10" height="6.4" fill="#5e81ac"/>
-  <rect x="163" y="142.8" width="10" height="17.2" fill="#5e81ac"/>
-  <rect x="175" y="142.8" width="10" height="17.2" fill="#5e81ac"/>
-  <rect x="187" y="138.2" width="10" height="21.8" fill="#5e81ac"/>
-  <rect x="199" y="137.5" width="10" height="22.5" fill="#5e81ac"/>
-  <rect x="211" y="141.3" width="10" height="18.7" fill="#5e81ac"/>
-  <rect x="223" y="139.5" width="10" height="20.5" fill="#5e81ac"/>
-  <rect x="235" y="141.5" width="10" height="18.5" fill="#5e81ac"/>
-  <rect x="247" y="138.7" width="10" height="21.3" fill="#5e81ac"/>
+  <rect x="55" y="147.2" width="10" height="12.8" fill="#5e81ac"/>
+  <rect x="67" y="152.1" width="10" height="7.9" fill="#5e81ac"/>
+  <rect x="79" y="158.6" width="10" height="1.4" fill="#5e81ac"/>
+  <rect x="91" y="159.0" width="10" height="1.0" fill="#5e81ac"/>
+  <rect x="103" y="159.7" width="10" height="0.3" fill="#5e81ac"/>
+  <rect x="115" y="159.9" width="10" height="0.1" fill="#5e81ac"/>
+  <rect x="127" y="159.9" width="10" height="0.1" fill="#5e81ac"/>
+  <rect x="139" y="157.6" width="10" height="2.4" fill="#5e81ac"/>
+  <rect x="151" y="153.7" width="10" height="6.3" fill="#5e81ac"/>
+  <rect x="163" y="143.3" width="10" height="16.7" fill="#5e81ac"/>
+  <rect x="175" y="143.2" width="10" height="16.8" fill="#5e81ac"/>
+  <rect x="187" y="138.4" width="10" height="21.6" fill="#5e81ac"/>
+  <rect x="199" y="138.0" width="10" height="22.0" fill="#5e81ac"/>
+  <rect x="211" y="141.9" width="10" height="18.1" fill="#5e81ac"/>
+  <rect x="223" y="139.8" width="10" height="20.2" fill="#5e81ac"/>
+  <rect x="235" y="141.2" width="10" height="18.8" fill="#5e81ac"/>
+  <rect x="247" y="138.5" width="10" height="21.5" fill="#5e81ac"/>
   <rect x="259" y="136.0" width="10" height="24.0" fill="#5e81ac"/>
-  <rect x="271" y="144.8" width="10" height="15.2" fill="#5e81ac"/>
-  <rect x="283" y="145.4" width="10" height="14.6" fill="#5e81ac"/>
-  <rect x="295" y="147.4" width="10" height="12.6" fill="#5e81ac"/>
-  <rect x="307" y="144.7" width="10" height="15.3" fill="#5e81ac"/>
-  <rect x="319" y="146.4" width="10" height="13.6" fill="#5e81ac"/>
-  <rect x="331" y="146.4" width="10" height="13.6" fill="#5e81ac"/>
+  <rect x="271" y="144.9" width="10" height="15.1" fill="#5e81ac"/>
+  <rect x="283" y="145.7" width="10" height="14.3" fill="#5e81ac"/>
+  <rect x="295" y="147.5" width="10" height="12.5" fill="#5e81ac"/>
+  <rect x="307" y="144.9" width="10" height="15.1" fill="#5e81ac"/>
+  <rect x="319" y="146.5" width="10" height="13.5" fill="#5e81ac"/>
+  <rect x="331" y="146.3" width="10" height="13.7" fill="#5e81ac"/>
   <text x="60" y="174" class="small" text-anchor="middle">00</text>
   <text x="132" y="174" class="small" text-anchor="middle">06</text>
   <text x="204" y="174" class="small" text-anchor="middle">12</text>
@@ -221,5 +221,5 @@
   <text x="350" y="122" class="big">Friday</text>
   <text x="350" y="146" class="muted">Busiest time of day</text>
   <text x="350" y="164" class="big">17:00–18:00</text>
-  <text x="25" y="191" class="small">All time, from Jul 2019 · 5,915 commits, PRs and reviews · UK time</text>
+  <text x="25" y="191" class="small">All time, from Jul 2019 · 6,076 commits, PRs and reviews · UK time</text>
 </svg>

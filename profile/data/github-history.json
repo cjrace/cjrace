@@ -1,14 +1,23 @@
 {
   "account_created": "2019-07-04",
-  "coverage": {
-    "classified_share": 0.9056,
-    "lines_excluded_share": 0.965,
-    "notes": [
-      "Some contributions were to private repositories this token cannot read; they count towards totals but not languages or habits."
-    ],
-    "unclassified_share": 0.0944
+  "busiest_day": {
+    "contributions": 95,
+    "date": "2024-02-10"
   },
-  "methodology_version": 1,
+  "coverage": {
+    "classified_share": 0.9845,
+    "lines_excluded_share": 0.9644,
+    "notes": [
+      "GitHub counts some private contributions that this token could not find; they are only included in the contributions total."
+    ],
+    "unclassified_share": 0.0155
+  },
+  "longest_streak": {
+    "days": 20,
+    "end": "2025-10-11",
+    "start": "2025-09-22"
+  },
+  "methodology_version": 2,
   "months": {
     "2019-07": {
       "collaborative": 2,
@@ -77,47 +86,47 @@
     },
     "2019-10": {
       "collaborative": 3,
-      "commits": 18,
+      "commits": 30,
       "contributions": 39,
       "days_covered": 31,
       "lines_changed": {
         "HTML": 6,
-        "R": 29,
+        "R": 394,
         "RMarkdown": 14
       },
-      "lines_excluded": 964,
+      "lines_excluded": 982,
       "prs_merged": 3,
       "prs_opened": 3,
       "repos_contributed": {
         "external": 0,
         "org": 2,
-        "own": 0
+        "own": 1
       },
       "reviews": 0,
-      "units_classified": 4,
+      "units_classified": 16,
       "units_excluded": 0,
       "units_unclassified": 0
     },
     "2019-11": {
       "collaborative": 5,
-      "commits": 52,
+      "commits": 71,
       "contributions": 85,
       "days_covered": 30,
       "lines_changed": {
         "HTML": 269,
-        "R": 263,
+        "R": 2012,
         "RMarkdown": 38
       },
-      "lines_excluded": 8082,
+      "lines_excluded": 8136,
       "prs_merged": 4,
       "prs_opened": 4,
       "repos_contributed": {
         "external": 0,
         "org": 2,
-        "own": 0
+        "own": 1
       },
       "reviews": 1,
-      "units_classified": 11,
+      "units_classified": 30,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -145,88 +154,89 @@
     },
     "2020-01": {
       "collaborative": 2,
-      "commits": 48,
+      "commits": 56,
       "contributions": 63,
       "days_covered": 31,
       "lines_changed": {
-        "R": 3057,
+        "R": 5202,
         "RMarkdown": 244
       },
-      "lines_excluded": 7782,
+      "lines_excluded": 7913,
       "prs_merged": 2,
       "prs_opened": 2,
       "repos_contributed": {
         "external": 0,
         "org": 1,
-        "own": 0
+        "own": 1
       },
       "reviews": 0,
-      "units_classified": 17,
+      "units_classified": 25,
       "units_excluded": 0,
       "units_unclassified": 0
     },
     "2020-02": {
       "collaborative": 0,
-      "commits": 3,
+      "commits": 6,
       "contributions": 10,
       "days_covered": 29,
       "lines_changed": {
-        "R": 6
+        "R": 407
       },
-      "lines_excluded": 4,
+      "lines_excluded": 5,
       "prs_merged": 0,
       "prs_opened": 0,
       "repos_contributed": {
         "external": 0,
         "org": 1,
-        "own": 0
+        "own": 1
       },
       "reviews": 0,
-      "units_classified": 3,
+      "units_classified": 6,
       "units_excluded": 0,
       "units_unclassified": 0
     },
     "2020-03": {
       "collaborative": 2,
-      "commits": 85,
+      "commits": 88,
       "contributions": 107,
       "days_covered": 31,
       "lines_changed": {
         "R": 525,
         "RMarkdown": 41
       },
-      "lines_excluded": 6867,
+      "lines_excluded": 6903,
       "prs_merged": 1,
       "prs_opened": 1,
       "repos_contributed": {
         "external": 0,
         "org": 3,
-        "own": 0
+        "own": 1
       },
       "reviews": 1,
-      "units_classified": 6,
+      "units_classified": 9,
       "units_excluded": 70,
       "units_unclassified": 0
     },
     "2020-04": {
       "collaborative": 5,
-      "commits": 86,
+      "commits": 91,
       "contributions": 104,
       "days_covered": 30,
       "lines_changed": {
+        "Python": 173,
         "R": 1533,
         "RMarkdown": 59
       },
-      "lines_excluded": 339602,
+      "lines_excluded": 381690,
       "prs_merged": 3,
       "prs_opened": 5,
       "repos_contributed": {
         "external": 0,
         "org": 2,
-        "own": 0
+        "own": 2
       },
       "reviews": 0,
-      "units_classified": 29,
+      "units_classified": 34,
       "units_excluded": 18,
       "units_unclassified": 0
     },
@@ -358,23 +368,24 @@
     },
     "2020-11": {
       "collaborative": 7,
-      "commits": 85,
+      "commits": 86,
       "contributions": 106,
       "days_covered": 30,
       "lines_changed": {
         "HTML": 90,
+        "Python": 1257,
         "R": 450
       },
-      "lines_excluded": 3122,
+      "lines_excluded": 3189,
       "prs_merged": 7,
       "prs_opened": 7,
       "repos_contributed": {
         "external": 0,
         "org": 4,
-        "own": 0
+        "own": 1
       },
       "reviews": 0,
-      "units_classified": 11,
+      "units_classified": 12,
       "units_excluded": 48,
       "units_unclassified": 0
     },
@@ -401,23 +412,23 @@
     },
     "2021-01": {
       "collaborative": 1,
-      "commits": 12,
+      "commits": 19,
       "contributions": 26,
       "days_covered": 31,
       "lines_changed": {
         "HTML": 8,
         "R": 29
       },
-      "lines_excluded": 80,
+      "lines_excluded": 42604,
       "prs_merged": 1,
       "prs_opened": 1,
       "repos_contributed": {
         "external": 0,
         "org": 3,
-        "own": 0
+        "own": 1
       },
       "reviews": 0,
-      "units_classified": 8,
+      "units_classified": 15,
       "units_excluded": 4,
       "units_unclassified": 0
     },
@@ -435,9 +446,9 @@
       "repos_contributed": {
         "external": 0,
         "org": 1,
-        "own": 1
+        "own": 2
       },
-      "reviews": 0,
+      "reviews": 1,
       "units_classified": 3,
       "units_excluded": 0,
       "units_unclassified": 0
@@ -457,9 +468,9 @@
       "repos_contributed": {
         "external": 0,
         "org": 5,
-        "own": 1
+        "own": 2
       },
-      "reviews": 0,
+      "reviews": 1,
       "units_classified": 12,
       "units_excluded": 22,
       "units_unclassified": 0
@@ -487,46 +498,48 @@
     },
     "2021-05": {
       "collaborative": 2,
-      "commits": 17,
+      "commits": 26,
       "contributions": 37,
       "days_covered": 31,
       "lines_changed": {
-        "R": 58
+        "HTML": 44,
+        "R": 78,
+        "RMarkdown": 308
       },
-      "lines_excluded": 727,
+      "lines_excluded": 40806,
       "prs_merged": 1,
-      "prs_opened": 1,
+      "prs_opened": 2,
       "repos_contributed": {
         "external": 1,
         "org": 3,
-        "own": 0
+        "own": 2
       },
       "reviews": 1,
-      "units_classified": 2,
+      "units_classified": 4,
       "units_excluded": 13,
       "units_unclassified": 0
     },
     "2021-06": {
       "collaborative": 7,
-      "commits": 65,
+      "commits": 72,
       "contributions": 82,
       "days_covered": 30,
       "lines_changed": {
         "CSS": 48,
-        "HTML": 4887,
-        "R": 129,
-        "RMarkdown": 741
+        "HTML": 5119,
+        "R": 154,
+        "RMarkdown": 1145
       },
-      "lines_excluded": 30,
+      "lines_excluded": 60057,
       "prs_merged": 4,
       "prs_opened": 4,
       "repos_contributed": {
         "external": 1,
         "org": 5,
-        "own": 0
+        "own": 1
       },
       "reviews": 3,
-      "units_classified": 6,
+      "units_classified": 13,
       "units_excluded": 25,
       "units_unclassified": 0
     },
@@ -554,43 +567,48 @@
     },
     "2021-08": {
       "collaborative": 3,
-      "commits": 43,
+      "commits": 50,
       "contributions": 72,
       "days_covered": 31,
       "lines_changed": {
+        "HTML": 44,
+        "Python": 86,
         "R": 2905
       },
-      "lines_excluded": 11680,
-      "prs_merged": 3,
+      "lines_excluded": 11682,
+      "prs_merged": 4,
       "prs_opened": 3,
       "repos_contributed": {
         "external": 0,
         "org": 3,
-        "own": 1
+        "own": 2
       },
       "reviews": 0,
-      "units_classified": 9,
+      "units_classified": 10,
       "units_excluded": 19,
       "units_unclassified": 0
     },
     "2021-09": {
       "collaborative": 1,
-      "commits": 3,
+      "commits": 5,
       "contributions": 8,
       "days_covered": 30,
       "lines_changed": {
-        "R": 2
+        "CSS": 255,
+        "HTML": 961,
+        "R": 656,
+        "RMarkdown": 854
       },
-      "lines_excluded": 0,
+      "lines_excluded": 273,
       "prs_merged": 1,
       "prs_opened": 1,
       "repos_contributed": {
         "external": 0,
         "org": 1,
-        "own": 1
+        "own": 2
       },
       "reviews": 0,
-      "units_classified": 1,
+      "units_classified": 3,
       "units_excluded": 1,
       "units_unclassified": 0
     },
@@ -617,22 +635,24 @@
     },
     "2021-11": {
       "collaborative": 7,
-      "commits": 16,
+      "commits": 24,
       "contributions": 42,
       "days_covered": 30,
       "lines_changed": {
+        "HTML": 104,
+        "Python": 87,
         "R": 393
       },
       "lines_excluded": 989,
-      "prs_merged": 1,
-      "prs_opened": 1,
+      "prs_merged": 3,
+      "prs_opened": 3,
       "repos_contributed": {
         "external": 0,
         "org": 4,
-        "own": 1
+        "own": 2
       },
       "reviews": 6,
-      "units_classified": 14,
+      "units_classified": 17,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -704,50 +724,50 @@
     },
     "2022-03": {
       "collaborative": 18,
-      "commits": 36,
+      "commits": 39,
       "contributions": 83,
       "days_covered": 31,
       "lines_changed": {
         "CSS": 138,
         "HTML": 442,
-        "R": 7235,
+        "R": 7812,
         "RMarkdown": 407
       },
-      "lines_excluded": 1882549,
+      "lines_excluded": 1883209,
       "prs_merged": 4,
       "prs_opened": 4,
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 5,
         "own": 1
       },
       "reviews": 14,
-      "units_classified": 23,
+      "units_classified": 26,
       "units_excluded": 0,
       "units_unclassified": 0
     },
     "2022-04": {
       "collaborative": 14,
-      "commits": 38,
+      "commits": 50,
       "contributions": 74,
       "days_covered": 30,
       "lines_changed": {
         "CSS": 120,
         "HTML": 37,
-        "R": 3575,
+        "R": 4275,
         "RMarkdown": 23,
         "TypeScript": 13
       },
-      "lines_excluded": 2752,
+      "lines_excluded": 3118,
       "prs_merged": 2,
       "prs_opened": 2,
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 4,
         "own": 0
       },
       "reviews": 12,
-      "units_classified": 8,
+      "units_classified": 20,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -837,20 +857,24 @@
     },
     "2022-09": {
       "collaborative": 4,
-      "commits": 4,
+      "commits": 8,
       "contributions": 13,
       "days_covered": 30,
-      "lines_changed": {},
-      "lines_excluded": 0,
+      "lines_changed": {
+        "Dockerfile": 12,
+        "HTML": 5,
+        "Python": 13
+      },
+      "lines_excluded": 127,
       "prs_merged": 0,
       "prs_opened": 0,
       "repos_contributed": {
         "external": 0,
         "org": 3,
-        "own": 0
+        "own": 1
       },
       "reviews": 4,
-      "units_classified": 0,
+      "units_classified": 4,
       "units_excluded": 4,
       "units_unclassified": 0
     },
@@ -1223,26 +1247,26 @@
     },
     "2024-03": {
       "collaborative": 14,
-      "commits": 63,
+      "commits": 66,
       "contributions": 61,
       "days_covered": 31,
       "lines_changed": {
         "HTML": 10958,
         "Quarto": 110,
-        "R": 120,
+        "R": 731,
         "RMarkdown": 97,
         "SQL": 3
       },
-      "lines_excluded": 152,
+      "lines_excluded": 1397,
       "prs_merged": 1,
       "prs_opened": 5,
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 5,
         "own": 1
       },
       "reviews": 9,
-      "units_classified": 8,
+      "units_classified": 11,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -1314,26 +1338,26 @@
     },
     "2024-07": {
       "collaborative": 28,
-      "commits": 218,
+      "commits": 219,
       "contributions": 225,
       "days_covered": 31,
       "lines_changed": {
-        "CSS": 359,
-        "Quarto": 720,
-        "R": 4499,
+        "CSS": 360,
+        "Quarto": 774,
+        "R": 5680,
         "RMarkdown": 11,
         "SQL": 639
       },
-      "lines_excluded": 29709,
+      "lines_excluded": 37921,
       "prs_merged": 16,
       "prs_opened": 22,
       "repos_contributed": {
         "external": 0,
-        "org": 8,
+        "org": 9,
         "own": 1
       },
       "reviews": 6,
-      "units_classified": 38,
+      "units_classified": 39,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -1364,8 +1388,8 @@
       "units_unclassified": 0
     },
     "2024-09": {
-      "collaborative": 41,
-      "commits": 233,
+      "collaborative": 43,
+      "commits": 249,
       "contributions": 224,
       "days_covered": 30,
       "lines_changed": {
@@ -1373,21 +1397,21 @@
         "HTML": 66,
         "JavaScript": 231,
         "Quarto": 1202,
-        "R": 6716,
+        "R": 7528,
         "RMarkdown": 87,
         "SQL": 5,
         "TypeScript": 2423
       },
-      "lines_excluded": 32010,
-      "prs_merged": 36,
-      "prs_opened": 36,
+      "lines_excluded": 33694,
+      "prs_merged": 38,
+      "prs_opened": 38,
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 10,
         "own": 3
       },
       "reviews": 31,
-      "units_classified": 59,
+      "units_classified": 61,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -1497,10 +1521,11 @@
     },
     "2025-02": {
       "collaborative": 9,
-      "commits": 117,
+      "commits": 128,
       "contributions": 108,
       "days_covered": 28,
       "lines_changed": {
+        "C": 190,
         "CSS": 61,
         "Dockerfile": 77,
         "JavaScript": 87,
@@ -1509,16 +1534,16 @@
         "RMarkdown": 82,
         "TypeScript": 1908
       },
-      "lines_excluded": 17345,
+      "lines_excluded": 17594,
       "prs_merged": 10,
       "prs_opened": 10,
       "repos_contributed": {
         "external": 0,
-        "org": 9,
+        "org": 10,
         "own": 2
       },
       "reviews": 8,
-      "units_classified": 58,
+      "units_classified": 69,
       "units_excluded": 0,
       "units_unclassified": 0
     },
@@ -1982,7 +2007,7 @@
       "units_unclassified": 0
     },
     "2026-10": {
-      "collaborative": 14,
+      "collaborative": 15,
       "commits": 142,
       "contributions": 77,
       "days_covered": 31,
@@ -1998,9 +2023,9 @@
       },
       "lines_excluded": 2258426,
       "prs_merged": 25,
-      "prs_opened": 37,
+      "prs_opened": 38,
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 5,
         "own": 2
       },
@@ -2037,17 +2062,17 @@
     },
     "2026-12": {
       "collaborative": 1,
-      "commits": 70,
-      "contributions": 50,
+      "commits": 82,
+      "contributions": 52,
       "days_covered": 19,
       "lines_changed": {
-        "CSS": 898,
+        "CSS": 922,
         "JavaScript": 33,
         "Python": 233,
-        "TypeScript": 6764
+        "TypeScript": 7388
       },
-      "lines_excluded": 3207,
-      "prs_merged": 18,
+      "lines_excluded": 3209,
+      "prs_merged": 20,
       "prs_opened": 23,
       "repos_contributed": {
         "external": 0,
@@ -2055,18 +2080,18 @@
         "own": 4
       },
       "reviews": 1,
-      "units_classified": 21,
+      "units_classified": 23,
       "units_excluded": 0,
       "units_unclassified": 0
     }
   },
   "repos_contributed_all_time": {
-    "external": 4,
-    "org": 52,
-    "own": 27
+    "external": 5,
+    "org": 54,
+    "own": 35
   },
   "repos_contributed_last_12_months": {
-    "external": 0,
+    "external": 1,
     "org": 16,
     "own": 8
   },
@@ -2077,9 +2102,9 @@
       "repos_contributed": {
         "external": 0,
         "org": 3,
-        "own": 0
+        "own": 1
       },
-      "restricted_contributions": 32,
+      "restricted_contributions": 1,
       "weekday_hour": {
         "Fri-00": 1,
         "Fri-01": 1,
@@ -2089,9 +2114,9 @@
         "Fri-13": 15,
         "Fri-14": 12,
         "Fri-15": 11,
-        "Fri-16": 7,
-        "Fri-17": 5,
-        "Fri-18": 7,
+        "Fri-16": 8,
+        "Fri-17": 6,
+        "Fri-18": 9,
         "Fri-19": 1,
         "Fri-21": 1,
         "Fri-22": 3,
@@ -2099,8 +2124,10 @@
         "Mon-11": 4,
         "Mon-12": 5,
         "Mon-13": 7,
-        "Mon-14": 8,
-        "Mon-17": 3,
+        "Mon-14": 9,
+        "Mon-15": 4,
+        "Mon-16": 2,
+        "Mon-17": 6,
         "Mon-18": 1,
         "Mon-20": 4,
         "Mon-21": 3,
@@ -2125,22 +2152,23 @@
         "Thu-21": 2,
         "Thu-22": 7,
         "Thu-23": 3,
-        "Tue-10": 5,
-        "Tue-11": 2,
-        "Tue-12": 4,
+        "Tue-10": 6,
+        "Tue-11": 3,
+        "Tue-12": 7,
         "Tue-13": 6,
-        "Tue-14": 4,
-        "Tue-15": 8,
-        "Tue-16": 12,
-        "Tue-17": 15,
+        "Tue-14": 5,
+        "Tue-15": 11,
+        "Tue-16": 17,
+        "Tue-17": 16,
         "Tue-18": 8,
         "Tue-19": 5,
         "Tue-21": 1,
         "Tue-22": 2,
+        "Wed-09": 1,
         "Wed-11": 5,
         "Wed-12": 6,
         "Wed-13": 5,
-        "Wed-14": 12,
+        "Wed-14": 13,
         "Wed-15": 3,
         "Wed-16": 3,
         "Wed-17": 12,
@@ -2154,9 +2182,9 @@
       "repos_contributed": {
         "external": 0,
         "org": 8,
-        "own": 2
+        "own": 7
       },
-      "restricted_contributions": 25,
+      "restricted_contributions": 5,
       "weekday_hour": {
         "Fri-00": 4,
         "Fri-01": 2,
@@ -2169,9 +2197,10 @@
         "Fri-16": 28,
         "Fri-17": 6,
         "Fri-18": 7,
-        "Fri-19": 8,
+        "Fri-19": 10,
         "Fri-20": 2,
         "Fri-21": 1,
+        "Fri-22": 1,
         "Fri-23": 2,
         "Mon-01": 1,
         "Mon-09": 1,
@@ -2193,20 +2222,23 @@
         "Sat-16": 8,
         "Sat-17": 4,
         "Sun-00": 2,
+        "Sun-14": 3,
         "Sun-16": 2,
         "Sun-17": 3,
+        "Sun-20": 2,
         "Sun-22": 3,
         "Sun-23": 2,
         "Thu-00": 1,
         "Thu-04": 1,
-        "Thu-10": 3,
-        "Thu-11": 4,
+        "Thu-10": 5,
+        "Thu-11": 5,
         "Thu-12": 12,
-        "Thu-13": 18,
-        "Thu-14": 17,
+        "Thu-13": 19,
+        "Thu-14": 18,
         "Thu-15": 6,
         "Thu-16": 2,
         "Thu-17": 11,
+        "Thu-18": 1,
         "Thu-19": 7,
         "Thu-20": 1,
         "Thu-23": 4,
@@ -2214,8 +2246,8 @@
         "Tue-10": 2,
         "Tue-11": 8,
         "Tue-12": 5,
-        "Tue-13": 10,
-        "Tue-14": 28,
+        "Tue-13": 11,
+        "Tue-14": 29,
         "Tue-15": 25,
         "Tue-16": 21,
         "Tue-17": 12,
@@ -2231,8 +2263,8 @@
         "Wed-13": 11,
         "Wed-14": 14,
         "Wed-15": 10,
-        "Wed-16": 3,
-        "Wed-17": 8,
+        "Wed-16": 5,
+        "Wed-17": 10,
         "Wed-18": 5,
         "Wed-19": 3,
         "Wed-20": 3
@@ -2242,24 +2274,26 @@
       "repos_contributed": {
         "external": 1,
         "org": 7,
-        "own": 7
+        "own": 10
       },
-      "restricted_contributions": 61,
+      "restricted_contributions": 16,
       "weekday_hour": {
         "Fri-00": 7,
-        "Fri-01": 5,
+        "Fri-01": 6,
         "Fri-09": 7,
         "Fri-10": 4,
-        "Fri-11": 12,
-        "Fri-12": 6,
+        "Fri-11": 14,
+        "Fri-12": 8,
         "Fri-13": 11,
         "Fri-14": 11,
-        "Fri-15": 6,
-        "Fri-16": 6,
-        "Fri-17": 6,
+        "Fri-15": 7,
+        "Fri-16": 8,
+        "Fri-17": 7,
         "Fri-18": 2,
         "Fri-19": 6,
         "Fri-20": 4,
+        "Mon-00": 3,
+        "Mon-01": 2,
         "Mon-09": 9,
         "Mon-10": 5,
         "Mon-11": 10,
@@ -2273,16 +2307,21 @@
         "Mon-19": 7,
         "Mon-20": 12,
         "Mon-21": 5,
-        "Mon-22": 5,
-        "Mon-23": 2,
-        "Sat-14": 3,
+        "Mon-22": 6,
+        "Mon-23": 3,
+        "Sat-12": 1,
+        "Sat-14": 4,
         "Sun-13": 2,
-        "Sun-18": 2,
+        "Sun-15": 2,
+        "Sun-17": 2,
+        "Sun-18": 7,
+        "Sun-19": 1,
         "Sun-21": 2,
+        "Sun-23": 4,
         "Thu-00": 2,
         "Thu-01": 3,
         "Thu-09": 6,
-        "Thu-10": 3,
+        "Thu-10": 4,
         "Thu-11": 6,
         "Thu-12": 6,
         "Thu-13": 3,
@@ -2293,8 +2332,9 @@
         "Thu-18": 1,
         "Thu-20": 3,
         "Thu-21": 1,
-        "Thu-22": 4,
+        "Thu-22": 5,
         "Thu-23": 3,
+        "Tue-00": 5,
         "Tue-01": 7,
         "Tue-02": 1,
         "Tue-03": 1,
@@ -2322,9 +2362,9 @@
         "Wed-11": 13,
         "Wed-12": 17,
         "Wed-13": 7,
-        "Wed-15": 6,
-        "Wed-16": 13,
-        "Wed-17": 7,
+        "Wed-15": 7,
+        "Wed-16": 16,
+        "Wed-17": 9,
         "Wed-18": 4,
         "Wed-19": 2,
         "Wed-20": 8,
@@ -2335,11 +2375,11 @@
     },
     "2022": {
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 10,
-        "own": 2
+        "own": 3
       },
-      "restricted_contributions": 21,
+      "restricted_contributions": 2,
       "weekday_hour": {
         "Fri-08": 1,
         "Fri-09": 7,
@@ -2348,7 +2388,9 @@
         "Fri-12": 2,
         "Fri-13": 1,
         "Fri-14": 4,
-        "Fri-16": 2,
+        "Fri-15": 2,
+        "Fri-16": 7,
+        "Fri-17": 5,
         "Mon-08": 1,
         "Mon-09": 1,
         "Mon-10": 1,
@@ -2364,6 +2406,8 @@
         "Mon-22": 6,
         "Mon-23": 4,
         "Sat-14": 1,
+        "Sun-21": 1,
+        "Sun-22": 1,
         "Sun-23": 1,
         "Thu-00": 1,
         "Thu-01": 4,
@@ -2387,7 +2431,7 @@
         "Tue-16": 4,
         "Tue-17": 2,
         "Tue-18": 1,
-        "Tue-19": 1,
+        "Tue-19": 2,
         "Tue-20": 1,
         "Tue-21": 2,
         "Tue-22": 3,
@@ -2404,9 +2448,9 @@
         "Wed-17": 3,
         "Wed-18": 9,
         "Wed-19": 2,
-        "Wed-20": 4,
-        "Wed-21": 1,
-        "Wed-22": 2,
+        "Wed-20": 5,
+        "Wed-21": 3,
+        "Wed-22": 3,
         "Wed-23": 3
       }
     },
@@ -2497,11 +2541,11 @@
     },
     "2024": {
       "repos_contributed": {
-        "external": 0,
-        "org": 20,
+        "external": 1,
+        "org": 21,
         "own": 6
       },
-      "restricted_contributions": 9,
+      "restricted_contributions": 1,
       "weekday_hour": {
         "Fri-00": 5,
         "Fri-08": 8,
@@ -2516,11 +2560,11 @@
         "Fri-17": 25,
         "Fri-18": 10,
         "Fri-19": 8,
-        "Fri-20": 4,
+        "Fri-20": 5,
         "Fri-21": 6,
         "Fri-22": 7,
         "Fri-23": 4,
-        "Mon-00": 14,
+        "Mon-00": 21,
         "Mon-08": 1,
         "Mon-09": 6,
         "Mon-10": 12,
@@ -2531,7 +2575,7 @@
         "Mon-15": 14,
         "Mon-16": 14,
         "Mon-17": 15,
-        "Mon-18": 14,
+        "Mon-18": 15,
         "Mon-19": 8,
         "Mon-20": 5,
         "Mon-21": 4,
@@ -2544,11 +2588,11 @@
         "Sat-08": 6,
         "Sat-09": 10,
         "Sat-10": 22,
-        "Sat-11": 16,
+        "Sat-11": 17,
         "Sat-12": 19,
         "Sat-13": 16,
         "Sat-14": 16,
-        "Sat-15": 21,
+        "Sat-15": 22,
         "Sat-16": 28,
         "Sat-17": 21,
         "Sat-18": 24,
@@ -2573,8 +2617,8 @@
         "Sun-20": 5,
         "Sun-21": 7,
         "Sun-22": 12,
-        "Sun-23": 4,
-        "Thu-00": 4,
+        "Sun-23": 10,
+        "Thu-00": 8,
         "Thu-01": 1,
         "Thu-04": 1,
         "Thu-08": 2,
@@ -2628,17 +2672,17 @@
         "Wed-19": 30,
         "Wed-20": 11,
         "Wed-21": 13,
-        "Wed-22": 1,
+        "Wed-22": 2,
         "Wed-23": 6
       }
     },
     "2025": {
       "repos_contributed": {
         "external": 3,
-        "org": 18,
+        "org": 19,
         "own": 7
       },
-      "restricted_contributions": 12,
+      "restricted_contributions": 1,
       "weekday_hour": {
         "Fri-00": 20,
         "Fri-01": 4,
@@ -2649,7 +2693,7 @@
         "Fri-12": 14,
         "Fri-13": 5,
         "Fri-14": 15,
-        "Fri-15": 9,
+        "Fri-15": 14,
         "Fri-16": 10,
         "Fri-17": 28,
         "Fri-18": 14,
@@ -2764,7 +2808,7 @@
         "Wed-08": 5,
         "Wed-09": 7,
         "Wed-10": 8,
-        "Wed-11": 3,
+        "Wed-11": 9,
         "Wed-12": 2,
         "Wed-13": 7,
         "Wed-14": 2,
@@ -2781,17 +2825,17 @@
     },
     "2026": {
       "repos_contributed": {
-        "external": 0,
+        "external": 1,
         "org": 16,
         "own": 8
       },
-      "restricted_contributions": 1,
+      "restricted_contributions": 0,
       "weekday_hour": {
         "Fri-00": 6,
-        "Fri-01": 11,
+        "Fri-01": 12,
         "Fri-02": 4,
         "Fri-07": 6,
-        "Fri-08": 7,
+        "Fri-08": 10,
         "Fri-09": 3,
         "Fri-10": 8,
         "Fri-11": 12,
@@ -2843,9 +2887,9 @@
         "Sat-17": 10,
         "Sat-18": 13,
         "Sat-19": 12,
-        "Sat-20": 14,
-        "Sat-21": 48,
-        "Sat-22": 25,
+        "Sat-20": 17,
+        "Sat-21": 53,
+        "Sat-22": 26,
         "Sat-23": 18,
         "Sun-00": 12,
         "Sun-01": 4,

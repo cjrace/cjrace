@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="227" height="420" viewBox="0 0 227 420" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Personal GitHub records</title>
-  <desc id="desc">Longest streak: 20 days (22 Sep 2025 to 11 Oct 2025); Busiest month: Jul 2024 (225 contributions); Busiest single day: 10 Feb 2024 (95 contributions); Favourite month: March (2.9 contributions a day); Most collaborative year: 2024 (258 PRs and reviews for others); Most active year: 2024 (1,291 contributions).</desc>
+  <desc id="desc">Longest streak: 20 days (22 Sep 2025 to 11 Oct 2025); Busiest month: Jul 2024 (225 contributions); Busiest single day: 10 Feb 2024 (95 contributions); Favourite month: March (2.9 contributions a day); Most collaborative year: 2024 (260 PRs and reviews for others); Most active year: 2024 (1,291 contributions).</desc>
   <style>
     text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
     .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
@@ -26,7 +26,7 @@
   <text x="25" y="255" class="small">2.9 contributions a day</text>
   <text x="25" y="278" class="muted">Most collaborative year</text>
   <text x="25" y="295" class="big">2024</text>
-  <text x="25" y="309" class="small">258 PRs and reviews for others</text>
+  <text x="25" y="309" class="small">260 PRs and reviews for others</text>
   <text x="25" y="332" class="muted">Most active year</text>
   <text x="25" y="349" class="big">2024</text>
   <text x="25" y="363" class="small">1,291 contributions</text>

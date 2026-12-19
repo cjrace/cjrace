@@ -1,3 +1,1 @@
-"""Personal activity statistics."""
-
-__version__ = "0.1.0"
+"""Builds the cards on my GitHub profile."""

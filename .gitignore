@@ -6,12 +6,10 @@ __pycache__/
 *.egg-info/
 dist/
 build/
-.cache/
 out/
 
-# Local-only files: never commit (they can hold tokens or private repo names)
+# Local-only files: never commit
 .env
 .env.*
-mystats.toml
 .claude/
 SETUP.md

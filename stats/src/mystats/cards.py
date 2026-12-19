@@ -3,23 +3,16 @@
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
-from mystats.processing.github_stats import WEEKDAYS, PublicSummary
+from mystats.config import DISPLAY_NAME
+from mystats.stats import WEEKDAYS, PublicSummary
 
 WIDTH = 467
 HEIGHT = 205
 TALL_WIDTH = 227  # two tall cards fill the space of two wide cards side by side
 TALL_HEIGHT = 420  # two wide cards and the gap between them
-CARD_FILES = (
-    "stats.svg",
-    "top-langs.svg",
-    "habits.svg",
-    "records.svg",
-    "blank.svg",
-)
 HEAT_COLORS = ("#3b4252", "#5e81ac", "#81a1c1", "#88c0d0", "#8fbcbb")
 STAT_COLORS = ("#88c0d0", "#81a1c1", "#5e81ac", "#a3be8c", "#ebcb8b", "#b48ead")
 FULL_WEEKDAYS = {
@@ -35,7 +28,7 @@ FULL_WEEKDAYS = {
 
 def _env() -> Environment:
     return Environment(
-        loader=PackageLoader("mystats.publishing", "templates"),
+        loader=PackageLoader("mystats"),
         autoescape=True,
         trim_blocks=True,
         lstrip_blocks=True,
@@ -57,19 +50,11 @@ def _pct(share: float) -> str:
     return f"{share * 100:.1f}%"
 
 
-def _footer(summary: PublicSummary, extra: str = "") -> str:
-    parts = [f"Since {summary.since:%b %Y}", f"data to {summary.as_of:%d %b %Y}"]
-    if extra:
-        parts.append(extra)
-    return " · ".join(parts)
-
-
 def _base(
-    summary: PublicSummary,
     heading: str,
     title: str,
     desc: str,
-    footer: str | list[str],
+    footer: list[str],
     *,
     width: int = WIDTH,
     height: int = HEIGHT,
@@ -80,7 +65,7 @@ def _base(
         "heading": heading,
         "title": title,
         "desc": desc,
-        "footer_lines": [footer] if isinstance(footer, str) else footer,
+        "footer_lines": footer,
     }
 
 
@@ -115,11 +100,13 @@ def stats_context(summary: PublicSummary) -> dict:
     )
     return {
         **_base(
-            summary,
-            heading=f"{summary.display_name}'s GitHub activity",
-            title=f"{summary.display_name}'s GitHub activity",
+            heading=f"{DISPLAY_NAME}'s GitHub activity",
+            title=f"{DISPLAY_NAME}'s GitHub activity",
             desc=desc,
-            footer=_footer(summary, "public and private work"),
+            footer=[
+                f"Since {summary.since:%b %Y} · data to {summary.as_of:%d %b %Y}"
+                " · public and private work"
+            ],
         ),
         "rows": view_rows,
     }
@@ -147,7 +134,6 @@ def languages_context(summary: PublicSummary) -> dict:
     )
     return {
         **_base(
-            summary,
             heading="Languages I write",
             title="Contribution-weighted programming languages",
             desc=desc,
@@ -215,14 +201,13 @@ def habits_context(summary: PublicSummary) -> dict:
         desc = "No timestamped activity yet."
     return {
         **_base(
-            summary,
             heading="Coding habits (all time)",
             title="Coding habits by weekday and hour, all time",
             desc=desc,
-            footer=(
+            footer=[
                 f"All time, from {_first_label(summary)} · "
                 f"{_num(summary.timed_events)} commits, PRs and reviews · UK time"
-            ),
+            ],
         ),
         "days": days,
         "hour_bars": bars,
@@ -246,7 +231,6 @@ def records_context(summary: PublicSummary) -> dict:
     desc = "; ".join(f"{r.label}: {r.value} ({r.detail})" for r in shown) + "."
     return {
         **_base(
-            summary,
             heading="Personal records",
             title="Personal GitHub records",
             desc=desc,
@@ -265,19 +249,7 @@ def render_cards(summary: PublicSummary) -> dict[str, str]:
         "top-langs.svg": languages_context(summary),
         "habits.svg": habits_context(summary),
         "records.svg": records_context(summary),
-        "blank.svg": {},
     }
     return {
-        name: env.get_template(f"github/{name}.j2").render(**context)
-        for name, context in contexts.items()
+        name: env.get_template(f"{name}.j2").render(**context) for name, context in contexts.items()
     }
-
-
-def write_cards(summary: PublicSummary, out_dir: Path) -> list[Path]:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    written = []
-    for name, content in render_cards(summary).items():
-        path = out_dir / name
-        path.write_text(content, encoding="utf-8", newline="\n")
-        written.append(path)
-    return written

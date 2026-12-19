@@ -1,28 +1,19 @@
-"""Validated GitHub records.
+"""What is collected from GitHub in one run.
 
-These records contain repository names and file paths. They are internal to a
-run and must never be written to a public output; the processing layer turns
-them into anonymous aggregates.
+These records hold repository names and file paths, so they must never be
+written to a public file. ``stats.py`` turns them into anonymous totals.
 """
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from mystats.core.models import Coverage
-
 OwnerType = Literal["own", "org", "external"]
-
-
-class Repository(BaseModel):
-    name_with_owner: str
-    owner_type: OwnerType
-    is_private: bool = False
-    is_fork: bool = False
-    is_archived: bool = False
+BEGINNING = datetime.min.replace(tzinfo=UTC)
 
 
 class FileChange(BaseModel):
@@ -35,10 +26,8 @@ class Commit(BaseModel):
     repo: str
     sha: str
     authored_at: datetime
-    parents: int = 1
-    # None means the file list could not be retrieved.
+    # None means the files were not read, or could not be.
     files: list[FileChange] | None = None
-    truncated: bool = False
 
 
 class PullRequestCommit(BaseModel):
@@ -55,31 +44,29 @@ class PullRequest(BaseModel):
     merge_commit_sha: str | None = None
     commits: list[PullRequestCommit] | None = None
     files: list[FileChange] | None = None
-    truncated: bool = False
 
 
 class Review(BaseModel):
     repo: str
-    pr_number: int
     submitted_at: datetime
 
 
-class CalendarDay(BaseModel):
-    date: date
-    count: int
-
-
-class GitHubSnapshot(BaseModel):
-    """Everything collected in one run."""
-
-    username: str
+class Snapshot(BaseModel):
     account_created: datetime
     retrieved_at: datetime
-    calendar: list[CalendarDay] = Field(default_factory=list)
-    repositories: dict[str, Repository] = Field(default_factory=dict)
+    calendar: dict[date, int] = Field(default_factory=dict)
+    repositories: dict[str, OwnerType] = Field(default_factory=dict)
     commits: list[Commit] = Field(default_factory=list)
     pull_requests: list[PullRequest] = Field(default_factory=list)
     reviews: list[Review] = Field(default_factory=list)
     # Contributions to private repositories the token cannot see, by year.
     restricted_contributions: dict[int, int] = Field(default_factory=dict)
-    coverage: Coverage
+    notes: list[str] = Field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class DetailWindow:
+    """How far back to read detail. Older work is still listed and counted."""
+
+    files_since: datetime = BEGINNING
+    pr_commits_since: datetime = BEGINNING

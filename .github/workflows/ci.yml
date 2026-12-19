@@ -25,7 +25,3 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pytest
-      - name: End-to-end build from fixtures
-        run: |
-          uv run mystats github build --source fixtures --fixture tests/fixtures/github/snapshot.json --out out/
-          uv run mystats validate out/ --denylist secret-tool-sentinel

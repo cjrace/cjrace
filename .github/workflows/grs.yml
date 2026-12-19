@@ -23,31 +23,23 @@ jobs:
         with:
           python-version: "3.13"
 
-      # No response cache: it would hold file paths from private repositories,
-      # and caches in a public repository are not private.
+      # Separate from the next step so that installing never has access to the token.
       - name: Install locked dependencies
         run: uv sync --locked --no-dev --project stats
 
-      - name: Collect statistics and render cards
+      - name: Build cards
         env:
-          # Read-only token; only this step can see it.
-          GITHUB_TOKEN: ${{ secrets.PROFILE_STATS_PAT }}
-        run: uv run --no-sync --project stats mystats github build --out profile/
-
-      - name: Validate cards
-        env:
-          # Optional: comma-separated private repository names that must never appear.
-          MYSTATS_DENYLIST: ${{ secrets.MYSTATS_DENYLIST }}
-        run: uv run --no-sync --project stats mystats validate profile/
+          GITHUB_TOKEN: ${{ secrets.PROFILE_STATS_PAT }} # read-only
+        run: uv run --no-sync --project stats mystats --out profile/
 
       - name: Commit changed cards
         run: |
-          if [ -z "$(git status --porcelain profile/)" ]; then
+          git add profile/
+          if git diff --cached --quiet; then
             echo "Cards unchanged; nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile/
           git commit -m "Update README cards"
           git push

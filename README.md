@@ -31,4 +31,4 @@
 <picture><source media="(max-width: 600px)" srcset="./profile/records.svg"><img width="49%" src="./profile/blank.svg" alt=""/></picture>
 <br>
 
-Cards generated weekly by [mystats](./stats). They include contributions to organisations, forks and private repositories as anonymous totals. Languages are weighted by the lines I changed, not by repository size. See the [methodology](./stats/METHODOLOGY.md) for what is counted and the [history file](./profile/data/github-history.json) for the data.
+Cards generated weekly by [mystats](./stats). They include contributions to organisations, forks and private repositories as anonymous totals. Languages are weighted by the lines I changed, not by repository size. See [how it works](./stats/README.md) for what is counted and the [history file](./profile/data/github-history.json) for the data.

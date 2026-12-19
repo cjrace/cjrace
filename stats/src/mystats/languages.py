@@ -69,10 +69,6 @@ class Classification:
     language: str | None
     reason: str | None = None  # why a file was excluded, if it was
 
-    @property
-    def counted(self) -> bool:
-        return self.language is not None
-
 
 @dataclass(frozen=True)
 class LanguageTable:
@@ -85,9 +81,7 @@ class LanguageTable:
 @cache
 def language_table() -> LanguageTable:
     raw = json.loads(
-        resources.files("mystats.sources.github")
-        .joinpath("data/languages.json")
-        .read_text(encoding="utf-8")
+        resources.files("mystats").joinpath("languages.json").read_text(encoding="utf-8")
     )
     by_extension: dict[str, str] = {}
     by_filename: dict[str, str] = {}

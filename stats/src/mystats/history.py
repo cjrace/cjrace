@@ -94,11 +94,7 @@ def merge(existing: History | None, fresh: History) -> History:
     kept as stored. Everything else comes from the fresh calculation. A change of
     schema or methodology version replaces the stored history entirely.
     """
-    if (
-        existing is None
-        or existing.schema_version != fresh.schema_version
-        or existing.methodology_version != fresh.methodology_version
-    ):
+    if existing is None or not is_current(existing):
         return fresh
 
     months = dict(fresh.months)
@@ -134,8 +130,3 @@ def read(path: Path) -> History | None:
     if not path.exists():
         return None
     return History.model_validate_json(path.read_text(encoding="utf-8"))
-
-
-def write(path: Path, history: History) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(dumps(history), encoding="utf-8", newline="\n")

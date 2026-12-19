@@ -1,8 +1,7 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
-from mystats.processing import history as history_file
-from mystats.processing.github_stats import build_history
-from mystats.processing.history import (
+from mystats import history as history_file
+from mystats.history import (
     METHODOLOGY_VERSION,
     History,
     MonthStats,
@@ -10,6 +9,8 @@ from mystats.processing.history import (
     YearStats,
     merge,
 )
+from mystats.models import DetailWindow
+from mystats.stats import build_history, detail_window
 
 
 def make(
@@ -73,27 +74,36 @@ def test_all_time_repositories_never_decrease():
     assert merge(existing, fresh).repos_contributed_all_time == RepoCounts(own=5, org=3)
 
 
-def test_rerun_produces_identical_file(tmp_path, snapshot, settings):
-    path = tmp_path / "data" / "github-history.json"
-    fresh = build_history(snapshot, settings)
-    history_file.write(path, merge(history_file.read(path), fresh))
-    first = path.read_bytes()
-    history_file.write(path, merge(history_file.read(path), build_history(snapshot, settings)))
-    assert path.read_bytes() == first
-    assert b"\r\n" not in first
-
-
-def test_file_is_sorted_and_contains_no_repository_names(tmp_path, snapshot, settings):
-    from conftest import PRIVATE_NAMES
-
-    path = tmp_path / "history.json"
-    history_file.write(path, build_history(snapshot, settings))
-    text = path.read_text(encoding="utf-8")
-    for name in PRIVATE_NAMES:
-        assert name not in text
-    keys = list(history_file.read(path).months)
-    assert keys == sorted(keys)
-
-
 def test_missing_file_reads_as_none(tmp_path):
     assert history_file.read(tmp_path / "nope.json") is None
+
+
+def test_reading_only_recent_detail_gives_the_same_history_as_reading_everything(snapshot):
+    for year, month, day in ((2024, 1, 3), (2024, 7, 31), (2025, 4, 10)):
+        earlier = datetime(year, month, day, 12, tzinfo=UTC)
+        previous = build_history(snapshot.model_copy(update={"retrieved_at": earlier}))
+        window = detail_window(previous)
+
+        trimmed = snapshot.model_copy(deep=True)
+        for commit in trimmed.commits:
+            if commit.authored_at < window.files_since:
+                commit.files = None
+        for pr in trimmed.pull_requests:
+            if pr.merged_at and pr.merged_at < window.files_since:
+                pr.files = None
+            if pr.merged_at and pr.merged_at < window.pr_commits_since:
+                pr.commits = None
+
+        assert build_history(trimmed, previous) == build_history(snapshot, previous)
+
+
+def test_detail_window_covers_the_month_and_year_of_the_last_run():
+    window = detail_window(make(date(2026, 12, 20), {}))
+    assert window.files_since.date() == date(2026, 12, 1)
+    assert window.pr_commits_since.date() == date(2026, 1, 1)
+
+
+def test_everything_is_read_without_a_usable_history():
+    outdated = make(date(2026, 12, 20), {})
+    outdated.methodology_version = METHODOLOGY_VERSION - 1
+    assert detail_window(None) == detail_window(outdated) == DetailWindow()

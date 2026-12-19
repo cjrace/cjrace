@@ -1,7 +1,7 @@
 [project]
 name = "mystats"
 version = "0.1.0"
-description = "Collect and summarise personal activity data, starting with GitHub profile statistics."
+description = "Builds the cards on my GitHub profile"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

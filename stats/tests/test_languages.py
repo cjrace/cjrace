@@ -1,6 +1,6 @@
 import pytest
 
-from mystats.sources.github.languages import BULK_LINES, classify, language_color
+from mystats.languages import BULK_LINES, classify, language_color
 
 
 @pytest.mark.parametrize(
@@ -59,7 +59,6 @@ def test_records_exclusion_reason(filename, reason):
     result = classify(filename)
     assert result.language is None
     assert result.reason == reason
-    assert not result.counted
 
 
 def test_huge_single_file_changes_are_treated_as_bulk():

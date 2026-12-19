@@ -1,9 +1,6 @@
-"""Generate the synthetic GitHub snapshot used by tests and the fixtures build.
+"""Invented GitHub history for the tests. Always the same, and contains no real data.
 
-Run with ``uv run python tests/fixtures/make_snapshot.py``. The output is
-deterministic. It contains no real data: repository names are invented, and
-``secret-tool-sentinel`` is a private repository name that must never appear in
-any public output.
+Run ``uv run python tests/sample_data.py`` to draw sample cards into ``out/``.
 """
 
 from __future__ import annotations
@@ -12,34 +9,26 @@ import random
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from mystats.core.models import Coverage
-from mystats.sources.github.models import (
-    CalendarDay,
+from mystats.cli import build
+from mystats.collect import RESTRICTED_NOTE
+from mystats.models import (
     Commit,
     FileChange,
-    GitHubSnapshot,
     PullRequest,
     PullRequestCommit,
-    Repository,
     Review,
+    Snapshot,
 )
 
-OUT = Path(__file__).parent / "github" / "snapshot.json"
 CREATED = datetime(2023, 3, 15, 10, 0, tzinfo=UTC)
 RETRIEVED = datetime(2025, 6, 15, 0, 0, tzinfo=UTC)
 
 REPOS = {
-    "cjrace/own-r-package": Repository(name_with_owner="cjrace/own-r-package", owner_type="own"),
-    "example-org/dashboard": Repository(name_with_owner="example-org/dashboard", owner_type="org"),
-    "example-org/secret-tool-sentinel": Repository(
-        name_with_owner="example-org/secret-tool-sentinel", owner_type="org", is_private=True
-    ),
-    "someone/upstream": Repository(
-        name_with_owner="someone/upstream", owner_type="external", is_fork=False
-    ),
-    "cjrace/introduction-to-rap": Repository(
-        name_with_owner="cjrace/introduction-to-rap", owner_type="own"
-    ),
+    "cjrace/own-r-package": "own",
+    "example-org/dashboard": "org",
+    "example-org/secret-tool": "org",
+    "someone/upstream": "external",
+    "cjrace/introduction-to-rap": "own",
 }
 
 FILES = {
@@ -83,16 +72,13 @@ def files_for(rng: random.Random, repo: str) -> list[FileChange]:
     ]
 
 
-def build() -> GitHubSnapshot:
+def sample_snapshot() -> Snapshot:
     rng = random.Random(42)
-    coverage = Coverage(
-        source="github", retrieved_at=RETRIEVED, window_start=CREATED, window_end=RETRIEVED
-    )
-    calendar = []
+    calendar = {}
     day = date(2023, 3, 12)
     while day <= RETRIEVED.date():
         count = 0 if rng.random() < 0.3 else rng.randint(1, 12)
-        calendar.append(CalendarDay(date=day, count=count))
+        calendar[day] = count
         day += timedelta(days=1)
 
     commits = []
@@ -103,13 +89,13 @@ def build() -> GitHubSnapshot:
                 repo=repo,
                 sha=f"c{index:039d}",
                 authored_at=random_time(rng),
-                files=None if repo == "example-org/secret-tool-sentinel" else files_for(rng, repo),
+                files=None if repo == "example-org/secret-tool" else files_for(rng, repo),
             )
         )
     for index in range(6):
         commits.append(
             Commit(
-                repo="example-org/secret-tool-sentinel",
+                repo="example-org/secret-tool",
                 sha=f"s{index:039d}",
                 authored_at=random_time(rng),
                 files=None,
@@ -150,19 +136,12 @@ def build() -> GitHubSnapshot:
     reviews = [
         Review(
             repo=rng.choice(["example-org/dashboard", "someone/upstream"]),
-            pr_number=100 + i,
             submitted_at=random_time(rng),
         )
-        for i in range(30)
+        for _ in range(30)
     ]
 
-    coverage.add("inaccessible_repositories", 0)
-    coverage.note(
-        "Some contributions were to private repositories this token cannot read; "
-        "they count towards totals but not languages or habits."
-    )
-    return GitHubSnapshot(
-        username="cjrace",
+    return Snapshot(
         account_created=CREATED,
         retrieved_at=RETRIEVED,
         calendar=calendar,
@@ -171,11 +150,10 @@ def build() -> GitHubSnapshot:
         pull_requests=pull_requests,
         reviews=reviews,
         restricted_contributions={2024: 12},
-        coverage=coverage,
+        notes=[RESTRICTED_NOTE],
     )
 
 
 if __name__ == "__main__":
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(build().model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {OUT}")
+    build(Path("out"), sample_snapshot(), previous=None)
+    print("Sample cards are in out/")

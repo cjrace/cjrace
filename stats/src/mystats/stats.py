@@ -6,22 +6,19 @@ import calendar as cal
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field
-
-from mystats.core.config import Settings
-from mystats.processing.history import (
+from mystats.config import TIMEZONE, TOP_LANGUAGES, USERNAME, is_excluded
+from mystats.history import (
     CoverageSummary,
     History,
     MonthStats,
     RepoCounts,
     YearStats,
     is_current,
+    merge,
 )
-from mystats.sources.github.collect import DetailWindow
-from mystats.sources.github.languages import classify, language_color
-from mystats.sources.github.models import FileChange, GitHubSnapshot
+from mystats.languages import classify, language_color
+from mystats.models import DetailWindow, FileChange, Snapshot
 
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
@@ -39,7 +36,7 @@ class Unit:
     excluded: bool
 
 
-def contribution_units(snapshot: GitHubSnapshot, settings: Settings) -> list[Unit]:
+def contribution_units(snapshot: Snapshot) -> list[Unit]:
     """Merged PRs authored by the user, plus direct commits not already in one.
 
     A direct commit is a duplicate of a merged PR when its SHA is one of the PR's
@@ -58,20 +55,18 @@ def contribution_units(snapshot: GitHubSnapshot, settings: Settings) -> list[Uni
             if commit.authored_at:
                 pr_author_times.add((pr.repo, commit.authored_at))
 
-    units = [Unit(pr.repo, pr.merged_at, pr.files, settings.is_excluded(pr.repo)) for pr in merged]
+    units = [Unit(pr.repo, pr.merged_at, pr.files, is_excluded(pr.repo)) for pr in merged]
     for commit in snapshot.commits:
         if (commit.repo, commit.sha) in pr_shas or (
             commit.repo,
             commit.authored_at,
         ) in pr_author_times:
             continue
-        units.append(
-            Unit(commit.repo, commit.authored_at, commit.files, settings.is_excluded(commit.repo))
-        )
+        units.append(Unit(commit.repo, commit.authored_at, commit.files, is_excluded(commit.repo)))
     return units
 
 
-def authored_commit_times(snapshot: GitHubSnapshot) -> list[tuple[str, datetime]]:
+def authored_commit_times(snapshot: Snapshot) -> list[tuple[str, datetime]]:
     """Distinct commits authored by the user, as (repo, author time)."""
     seen_shas: set[str] = set()
     seen_times: set[tuple[str, datetime]] = set()
@@ -86,10 +81,9 @@ def authored_commit_times(snapshot: GitHubSnapshot) -> list[tuple[str, datetime]
 
     for commit in snapshot.commits:
         add(commit.repo, commit.sha, commit.authored_at)
-    login = snapshot.username.lower()
     for pr in snapshot.pull_requests:
         for commit in pr.commits or []:
-            if commit.authored_at and (commit.author_login or "").lower() == login:
+            if commit.authored_at and (commit.author_login or "").lower() == USERNAME:
                 add(pr.repo, commit.sha, commit.authored_at)
     return result
 
@@ -97,8 +91,8 @@ def authored_commit_times(snapshot: GitHubSnapshot) -> list[tuple[str, datetime]
 # History -------------------------------------------------------------------
 
 
-def _local(value: datetime, tz: ZoneInfo) -> datetime:
-    return value.astimezone(tz)
+def _local(value: datetime) -> datetime:
+    return value.astimezone(TIMEZONE)
 
 
 def _month_key(value: date) -> str:
@@ -110,29 +104,28 @@ def first_recent_month(as_of: date) -> str:
     return _month_key(date(as_of.year - (1 if as_of.month < 12 else 0), as_of.month % 12 + 1, 1))
 
 
-def detail_window(previous: History | None, settings: Settings) -> DetailWindow | None:
-    """How far back a run must read detail, or None to read everything.
+def detail_window(previous: History | None) -> DetailWindow:
+    """How far back a run must read detail; everything if there is no usable history.
 
     Months that ended before the stored history was written are never rewritten,
     so their changed files are not needed. The habits and repository figures for
     the current year and the last 12 months are recalculated, so commits inside
-    pull requests are needed that far back.
+    pull requests are needed for 12 months, which always includes this year.
     """
     if previous is None or not is_current(previous):
-        return None
-    tz = ZoneInfo(settings.timezone)
+        return DetailWindow()
     updated = previous.updated
-    month_start = datetime(updated.year, updated.month, 1, tzinfo=tz)
     year, month = (int(part) for part in first_recent_month(updated).split("-"))
-    recent_start = datetime(year, month, 1, tzinfo=tz)
-    year_start = datetime(updated.year, 1, 1, tzinfo=tz)
-    return DetailWindow(files_since=month_start, pr_commits_since=min(year_start, recent_start))
+    return DetailWindow(
+        files_since=datetime(updated.year, updated.month, 1, tzinfo=TIMEZONE),
+        pr_commits_since=datetime(year, month, 1, tzinfo=TIMEZONE),
+    )
 
 
-def build_history(snapshot: GitHubSnapshot, settings: Settings) -> History:
-    tz = ZoneInfo(settings.timezone)
-    today = _local(snapshot.retrieved_at, tz).date()
-    created = _local(snapshot.account_created, tz).date()
+def build_history(snapshot: Snapshot, previous: History | None = None) -> History:
+    """Monthly and yearly totals, keeping finished periods from ``previous``."""
+    today = _local(snapshot.retrieved_at).date()
+    created = _local(snapshot.account_created).date()
     months: dict[str, MonthStats] = defaultdict(MonthStats)
     years: dict[str, YearStats] = defaultdict(YearStats)
     month_repos: dict[str, set[str]] = defaultdict(set)
@@ -140,10 +133,6 @@ def build_history(snapshot: GitHubSnapshot, settings: Settings) -> History:
     all_repos: set[str] = set()
     recent_repos: set[str] = set()
     first_recent = first_recent_month(today)
-
-    def owner_type(repo: str) -> str:
-        info = snapshot.repositories.get(repo)
-        return info.owner_type if info else "external"
 
     def touch(repo: str, local: datetime) -> None:
         month_repos[_month_key(local)].add(repo)
@@ -157,40 +146,40 @@ def build_history(snapshot: GitHubSnapshot, settings: Settings) -> History:
         hours = years[str(local.year)].weekday_hour
         hours[key] = hours.get(key, 0) + 1
 
-    for day in snapshot.calendar:
-        if created <= day.date <= today:
-            stats = months[_month_key(day.date)]
-            stats.contributions += day.count
+    for day, count in snapshot.calendar.items():
+        if created <= day <= today:
+            stats = months[_month_key(day)]
+            stats.contributions += count
             stats.days_covered += 1
 
     for repo, when in authored_commit_times(snapshot):
-        local = _local(when, tz)
+        local = _local(when)
         months[_month_key(local)].commits += 1
         touch(repo, local)
         slot(local)
 
     for pr in snapshot.pull_requests:
-        local = _local(pr.created_at, tz)
+        local = _local(pr.created_at)
         stats = months[_month_key(local)]
         stats.prs_opened += 1
-        if owner_type(pr.repo) != "own":
+        if snapshot.repositories[pr.repo] != "own":
             stats.collaborative += 1
         touch(pr.repo, local)
         slot(local)
         if pr.merged_at:
-            months[_month_key(_local(pr.merged_at, tz))].prs_merged += 1
+            months[_month_key(_local(pr.merged_at))].prs_merged += 1
 
     for review in snapshot.reviews:
-        local = _local(review.submitted_at, tz)
+        local = _local(review.submitted_at)
         stats = months[_month_key(local)]
         stats.reviews += 1
-        if owner_type(review.repo) != "own":
+        if snapshot.repositories[review.repo] != "own":
             stats.collaborative += 1
         touch(review.repo, local)
         slot(local)
 
-    for unit in contribution_units(snapshot, settings):
-        stats = months[_month_key(_local(unit.when, tz))]
+    for unit in contribution_units(snapshot):
+        stats = months[_month_key(_local(unit.when))]
         if unit.excluded:
             stats.units_excluded += 1
             continue
@@ -212,7 +201,7 @@ def build_history(snapshot: GitHubSnapshot, settings: Settings) -> History:
         years[str(year)].restricted_contributions = count
 
     def counts(repos: set[str]) -> RepoCounts:
-        tally = Counter(owner_type(r) for r in repos)
+        tally = Counter(snapshot.repositories[r] for r in repos)
         return RepoCounts(own=tally["own"], org=tally["org"], external=tally["external"])
 
     for key, repos in month_repos.items():
@@ -225,7 +214,7 @@ def build_history(snapshot: GitHubSnapshot, settings: Settings) -> History:
     for stats in years.values():
         stats.weekday_hour = dict(sorted(stats.weekday_hour.items()))
 
-    history = History(
+    fresh = History(
         updated=today,
         account_created=created,
         repos_contributed_all_time=counts(all_repos),
@@ -233,11 +222,12 @@ def build_history(snapshot: GitHubSnapshot, settings: Settings) -> History:
         months=dict(sorted(months.items())),
         years=dict(sorted(years.items())),
     )
-    history.coverage = coverage_summary(history, snapshot.coverage.notes)
+    history = merge(previous, fresh)
+    history.coverage = coverage_summary(history, snapshot.notes)
     return history
 
 
-def coverage_summary(history: History, notes: list[str] | None = None) -> CoverageSummary:
+def coverage_summary(history: History, notes: list[str]) -> CoverageSummary:
     classified = sum(m.units_classified for m in history.months.values())
     unclassified = sum(m.units_unclassified for m in history.months.values())
     restricted = sum(y.restricted_contributions for y in history.years.values())
@@ -252,37 +242,40 @@ def coverage_summary(history: History, notes: list[str] | None = None) -> Covera
         lines_excluded_share=round(excluded / (counted + excluded), 4)
         if counted + excluded
         else 0.0,
-        notes=list(notes or []),
+        notes=notes,
     )
 
 
 # Card statistics -----------------------------------------------------------
 
 
-class Totals(BaseModel):
-    contributions: int = 0
-    commits: int = 0
-    prs_opened: int = 0
-    prs_merged: int = 0
-    reviews: int = 0
+@dataclass
+class Totals:
+    contributions: int
+    commits: int
+    prs_opened: int
+    prs_merged: int
+    reviews: int
 
 
-class LanguageShare(BaseModel):
+@dataclass
+class LanguageShare:
     name: str
     share: float
     color: str
 
 
-class Record(BaseModel):
+@dataclass
+class Record:
     label: str
     value: str
-    detail: str = ""
+    detail: str
 
 
-class PublicSummary(BaseModel):
+@dataclass
+class PublicSummary:
     """Everything the cards show. Contains no repository names or paths."""
 
-    display_name: str
     as_of: date
     since: date
     all_time: Totals
@@ -291,18 +284,16 @@ class PublicSummary(BaseModel):
     repos_contributed_last_year: int
     languages: list[LanguageShare]
     classified_share: float
-    unclassified_share: float
-    lines_excluded_share: float = 0.0
-    top_language_by_year: dict[str, str]
+    lines_excluded_share: float
     weekday_totals: list[int]
     hour_totals: list[int]
     heatmap: list[list[int]]
     timed_events: int
-    first_timed_month: str | None = None
+    first_timed_month: str | None
     top_weekday: str | None
     top_hour: int | None
     top_slot: tuple[str, int, int] | None
-    records: list[Record] = Field(default_factory=list)
+    records: list[Record]
 
 
 def _totals(months: list[MonthStats]) -> Totals:
@@ -366,24 +357,15 @@ def language_shares(lines: dict[str, int], top: int) -> list[LanguageShare]:
     return shares
 
 
-def summarise(
-    history: History, snapshot: GitHubSnapshot | None, settings: Settings
-) -> PublicSummary:
+def summarise(history: History, calendar: dict[date, int]) -> PublicSummary:
     as_of = history.updated
     months = history.months
     first_recent = first_recent_month(as_of)
     recent = [m for key, m in months.items() if key >= first_recent]
 
     lines: Counter[str] = Counter()
-    by_year: dict[str, Counter[str]] = defaultdict(Counter)
-    for key, stats in months.items():
+    for stats in months.values():
         lines.update(stats.lines_changed)
-        by_year[key[:4]].update(stats.lines_changed)
-    top_language_by_year = {
-        year: max(sorted(counter), key=lambda name: counter[name])
-        for year, counter in sorted(by_year.items())
-        if counter
-    }
 
     heatmap = [[0] * 24 for _ in WEEKDAYS]
     for stats in history.years.values():
@@ -402,17 +384,15 @@ def summarise(
         top_slot = (WEEKDAYS[-neg_day], -neg_hour, count)
 
     records: list[Record] = []
-    if snapshot is not None:
-        days = {d.date: d.count for d in snapshot.calendar}
-        length, start, end = longest_streak(days)
-        if length:
-            records.append(
-                Record(
-                    label="Longest streak",
-                    value=f"{length} days",
-                    detail=f"{start:%d %b %Y} to {end:%d %b %Y}",
-                )
+    length, start, end = longest_streak(calendar)
+    if length:
+        records.append(
+            Record(
+                label="Longest streak",
+                value=f"{length} days",
+                detail=f"{start:%d %b %Y} to {end:%d %b %Y}",
             )
+        )
     if months:
         key = max(sorted(months), key=lambda k: months[k].contributions)
         records.append(
@@ -422,13 +402,13 @@ def summarise(
                 detail=f"{months[key].contributions:,} contributions",
             )
         )
-    if snapshot is not None and any(d.count for d in snapshot.calendar):
-        best = max(sorted(snapshot.calendar, key=lambda d: d.date), key=lambda d: d.count)
+    if any(calendar.values()):
+        best = max(sorted(calendar), key=lambda day: calendar[day])
         records.append(
             Record(
                 label="Busiest single day",
-                value=f"{best.date:%d %b %Y}",
-                detail=f"{best.count:,} contributions",
+                value=f"{best:%d %b %Y}",
+                detail=f"{calendar[best]:,} contributions",
             )
         )
     favourite = favourite_month(history)
@@ -465,18 +445,15 @@ def summarise(
         )
 
     return PublicSummary(
-        display_name=settings.display_name,
         as_of=as_of,
         since=history.account_created,
         all_time=_totals(list(months.values())),
         last_year=_totals(recent),
         repos_contributed=history.repos_contributed_all_time.total,
         repos_contributed_last_year=history.repos_contributed_last_12_months.total,
-        languages=language_shares(dict(lines), settings.top_languages),
+        languages=language_shares(dict(lines), TOP_LANGUAGES),
         classified_share=history.coverage.classified_share,
-        unclassified_share=history.coverage.unclassified_share,
         lines_excluded_share=history.coverage.lines_excluded_share,
-        top_language_by_year=top_language_by_year,
         weekday_totals=weekday_totals,
         hour_totals=hour_totals,
         heatmap=heatmap,

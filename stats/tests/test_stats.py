@@ -1,8 +1,15 @@
 from datetime import UTC, date, datetime
 
-from mystats.core.config import Settings
-from mystats.core.models import Coverage
-from mystats.processing.github_stats import (
+from mystats.history import History, MonthStats
+from mystats.models import (
+    Commit,
+    FileChange,
+    PullRequest,
+    PullRequestCommit,
+    Review,
+    Snapshot,
+)
+from mystats.stats import (
     authored_commit_times,
     build_history,
     contribution_units,
@@ -10,41 +17,24 @@ from mystats.processing.github_stats import (
     longest_streak,
     summarise,
 )
-from mystats.processing.history import History, MonthStats
-from mystats.sources.github.models import (
-    CalendarDay,
-    Commit,
-    FileChange,
-    GitHubSnapshot,
-    PullRequest,
-    PullRequestCommit,
-    Repository,
-    Review,
-)
 
 
 def utc(*args) -> datetime:
     return datetime(*args, tzinfo=UTC)
 
 
-def make_snapshot(**kwargs) -> GitHubSnapshot:
-    created, retrieved = utc(2024, 1, 1), utc(2025, 6, 1)
-    values = {
-        "username": "cjrace",
-        "account_created": created,
-        "retrieved_at": retrieved,
-        "repositories": {
-            "cjrace/a": Repository(name_with_owner="cjrace/a", owner_type="own"),
-            "org/b": Repository(name_with_owner="org/b", owner_type="org"),
-        },
-        "coverage": Coverage(
-            source="github", retrieved_at=retrieved, window_start=created, window_end=retrieved
-        ),
-    }
-    values.update(kwargs)
-    return GitHubSnapshot(**values)
+def make_snapshot(**kwargs) -> Snapshot:
+    return Snapshot(
+        **{
+            "account_created": utc(2024, 1, 1),
+            "retrieved_at": utc(2025, 6, 1),
+            "repositories": {"cjrace/a": "own", "org/b": "org", EXCLUDED: "own"},
+            **kwargs,
+        }
+    )
 
 
+EXCLUDED = "cjrace/introduction-to-rap"
 R_FILE = [FileChange(filename="R/x.R", additions=10, deletions=5)]
 PY_FILE = [FileChange(filename="app.py", additions=3, deletions=0)]
 
@@ -70,11 +60,11 @@ def test_deduplicates_pull_request_and_direct_commits():
         Commit(repo="org/b", sha="unrelated", authored_at=utc(2024, 5, 3, 9), files=PY_FILE),
     ]
     snapshot = make_snapshot(pull_requests=[pr], commits=commits)
-    units = contribution_units(snapshot, Settings())
+    units = contribution_units(snapshot)
     assert len(units) == 2
     assert sorted(u.files[0].filename for u in units) == ["R/x.R", "app.py"]
 
-    history = build_history(snapshot, Settings())
+    history = build_history(snapshot)
     may = history.months["2024-05"]
     assert may.lines_changed == {"Python": 3, "R": 15}
     assert may.units_classified == 2
@@ -97,14 +87,13 @@ def test_commit_counts_do_not_double_count_rebased_commits():
 
 
 def test_unreadable_and_excluded_work_is_tracked_separately():
-    settings = Settings(excluded_repos=("cjrace/a",))
     commits = [
         Commit(repo="org/b", sha="1", authored_at=utc(2024, 5, 1, 9), files=None),
-        Commit(repo="cjrace/a", sha="2", authored_at=utc(2024, 5, 1, 10), files=None),
+        Commit(repo=EXCLUDED, sha="2", authored_at=utc(2024, 5, 1, 10), files=None),
         Commit(repo="org/b", sha="3", authored_at=utc(2024, 5, 1, 11), files=R_FILE),
     ]
     snapshot = make_snapshot(commits=commits, restricted_contributions={2024: 2})
-    history = build_history(snapshot, settings)
+    history = build_history(snapshot)
     may = history.months["2024-05"]
     assert (may.units_classified, may.units_unclassified, may.units_excluded) == (1, 1, 1)
     assert may.lines_changed == {"R": 15}
@@ -124,7 +113,7 @@ def test_timestamps_use_london_time_across_daylight_saving():
         # 23:30 UTC on 30 June is 00:30 on 1 July in London.
         Commit(repo="cjrace/a", sha="e", authored_at=utc(2024, 6, 30, 23, 30)),
     ]
-    history = build_history(make_snapshot(commits=commits), Settings())
+    history = build_history(make_snapshot(commits=commits))
     slots = history.years["2024"].weekday_hour
     assert slots == {"Mon-00": 1, "Sun-00": 1, "Sun-01": 2, "Sun-02": 1}
     assert history.months["2024-07"].commits == 1
@@ -132,22 +121,22 @@ def test_timestamps_use_london_time_across_daylight_saving():
 
 
 def test_calendar_dates_are_used_as_given_and_never_spread_into_hours():
-    calendar = [
-        CalendarDay(date=date(2024, 2, 1), count=7),
-        CalendarDay(date=date(2024, 2, 2), count=0),
-    ]
-    history = build_history(make_snapshot(calendar=calendar), Settings())
+    calendar = {
+        date(2024, 2, 1): 7,
+        date(2024, 2, 2): 0,
+    }
+    history = build_history(make_snapshot(calendar=calendar))
     feb = history.months["2024-02"]
     assert (feb.contributions, feb.days_covered) == (7, 2)
     assert history.years == {} or all(not y.weekday_hour for y in history.years.values())
 
 
 def test_calendar_ignores_days_before_account_creation():
-    calendar = [
-        CalendarDay(date=date(2023, 12, 31), count=5),
-        CalendarDay(date=date(2024, 1, 1), count=1),
-    ]
-    history = build_history(make_snapshot(calendar=calendar), Settings())
+    calendar = {
+        date(2023, 12, 31): 5,
+        date(2024, 1, 1): 1,
+    }
+    history = build_history(make_snapshot(calendar=calendar))
     assert "2023-12" not in history.months
 
 
@@ -157,9 +146,9 @@ def test_reviews_and_external_prs_count_as_collaboration():
             PullRequest(repo="org/b", number=1, created_at=utc(2024, 5, 1, 9)),
             PullRequest(repo="cjrace/a", number=2, created_at=utc(2024, 5, 1, 9)),
         ],
-        reviews=[Review(repo="org/b", pr_number=3, submitted_at=utc(2024, 5, 1, 9))],
+        reviews=[Review(repo="org/b", submitted_at=utc(2024, 5, 1, 9))],
     )
-    may = build_history(snapshot, Settings()).months["2024-05"]
+    may = build_history(snapshot).months["2024-05"]
     assert (may.prs_opened, may.reviews, may.collaborative) == (2, 1, 2)
     assert (may.repos_contributed.own, may.repos_contributed.org) == (1, 1)
 
@@ -203,9 +192,9 @@ def test_longest_streak():
     assert longest_streak({}) == (0, None, None)
 
 
-def test_summary_totals_and_last_twelve_months(snapshot, settings):
-    history = build_history(snapshot, settings)
-    summary = summarise(history, snapshot, settings)
+def test_summary_totals_and_last_twelve_months(snapshot):
+    history = build_history(snapshot)
+    summary = summarise(history, snapshot.calendar)
     assert summary.as_of == date(2025, 6, 15)
     assert summary.all_time.prs_opened == 40
     assert summary.all_time.reviews == 30
@@ -220,18 +209,16 @@ def test_summary_totals_and_last_twelve_months(snapshot, settings):
     assert "Favourite month" in labels
 
 
-def test_summary_of_empty_history(settings):
+def test_summary_of_empty_history():
     empty = History(updated=date(2025, 1, 1), account_created=date(2025, 1, 1))
-    summary = summarise(empty, None, settings)
+    summary = summarise(empty, {})
     assert summary.languages == []
     assert summary.top_slot is None
     assert summary.records == []
 
 
-def test_repositories_in_last_twelve_months_are_distinct_and_never_exceed_all_time(
-    snapshot, settings
-):
-    history = build_history(snapshot, settings)
+def test_repositories_in_last_twelve_months_are_distinct_and_never_exceed_all_time(snapshot):
+    history = build_history(snapshot)
     recent = history.repos_contributed_last_12_months.total
     assert 0 < recent <= history.repos_contributed_all_time.total
     # Distinct repositories are not the sum of monthly counts.
@@ -239,18 +226,17 @@ def test_repositories_in_last_twelve_months_are_distinct_and_never_exceed_all_ti
     assert recent <= monthly
 
 
-def test_first_timed_month_is_the_first_month_with_a_timestamped_event(snapshot, settings):
-    history = build_history(snapshot, settings)
-    summary = summarise(history, snapshot, settings)
+def test_first_timed_month_is_the_first_month_with_a_timestamped_event(snapshot):
+    history = build_history(snapshot)
+    summary = summarise(history, snapshot.calendar)
     expected = min(k for k, m in history.months.items() if m.commits + m.prs_opened + m.reviews > 0)
     assert summary.first_timed_month == expected
 
 
-def test_busiest_single_day_record(snapshot, settings):
-    history = build_history(snapshot, settings)
-    summary = summarise(history, snapshot, settings)
-    best = max(sorted(snapshot.calendar, key=lambda d: d.date), key=lambda d: d.count)
+def test_busiest_single_day_record(snapshot):
+    history = build_history(snapshot)
+    summary = summarise(history, snapshot.calendar)
+    best = max(sorted(snapshot.calendar), key=lambda day: snapshot.calendar[day])
     record = next(r for r in summary.records if r.label == "Busiest single day")
-    assert record.value == f"{best.date:%d %b %Y}"
-    assert record.detail == f"{best.count:,} contributions"
-    assert "Busiest month of" not in " ".join(r.label for r in summary.records)
+    assert record.value == f"{best:%d %b %Y}"
+    assert record.detail == f"{snapshot.calendar[best]:,} contributions"

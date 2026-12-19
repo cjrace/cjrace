@@ -1,22 +1,19 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import httpx
 import pytest
 import respx
 
-from mystats.core.cache import ResponseCache
-from mystats.core.config import Settings
-from mystats.core.http import ApiClient, RateLimitError
-from mystats.sources.github.api import GitHubApi
-from mystats.sources.github.collect import collect, year_windows
+from mystats.client import Client, RateLimitError
+from mystats.collect import RESTRICTED_NOTE, UNREADABLE_NOTE, collect, year_windows
+from mystats.models import DetailWindow
 
 BASE = "https://api.github.com"
 NOW = datetime(2026, 1, 10, tzinfo=UTC)
 OWN = {"nameWithOwner": "cjrace/pkg", "owner": {"__typename": "User", "login": "cjrace"}}
 PRIVATE = {
     "nameWithOwner": "acme/private-thing",
-    "isPrivate": True,
     "owner": {"__typename": "Organization", "login": "acme"},
 }
 
@@ -119,11 +116,9 @@ def mock_github(router: respx.Router) -> dict[str, respx.Route]:
     return details
 
 
-def run(cache_dir, window=None) -> tuple:
-    settings = Settings(token="t")
-    with ApiClient(BASE, "t", sleep=lambda _: None) as client:
-        api = GitHubApi(client, "cjrace", ResponseCache(cache_dir))
-        return collect(api, settings, now=NOW, window=window), api
+def run(window=DetailWindow()):  # noqa: B008
+    with Client("t", sleep=lambda _: None) as client:
+        return collect(client, window, now=NOW)
 
 
 def test_year_windows_split_on_calendar_years():
@@ -135,40 +130,30 @@ def test_year_windows_split_on_calendar_years():
     ]
 
 
-def test_collect_end_to_end(tmp_path):
+def test_collect_end_to_end():
     with respx.mock(assert_all_called=False) as router:
         mock_github(router)
-        snapshot, _ = run(tmp_path)
+        snapshot = run()
 
-    assert [d.date.isoformat() for d in snapshot.calendar] == ["2025-12-01", "2026-01-02"]
+    assert snapshot.calendar == {date(2025, 12, 1): 4, date(2026, 1, 2): 4}
     assert snapshot.restricted_contributions == {2025: 3}
     assert {c.sha for c in snapshot.commits} == {"direct1", "squash1"}  # merge commit skipped
     assert snapshot.commits[0].files[0].filename == "R/a.R"
     pr = snapshot.pull_requests[0]
     assert pr.files[0].filename == "R/b.R"
     assert pr.commits[0].sha == "branch1"
-    assert snapshot.repositories["acme/private-thing"].owner_type == "org"
-    assert snapshot.coverage.counts["inaccessible_repositories"] == 1
-    assert snapshot.coverage.complete is False
+    assert snapshot.repositories == {"acme/private-thing": "org", "cjrace/pkg": "own"}
+    assert snapshot.notes == [RESTRICTED_NOTE, UNREADABLE_NOTE]
 
 
-def test_second_run_uses_cache(tmp_path):
+def test_old_detail_is_listed_but_not_read():
+    since = datetime(2026, 1, 1, tzinfo=UTC)
     with respx.mock(assert_all_called=False) as router:
         details = mock_github(router)
-        first, _ = run(tmp_path)
-        calls = {name: route.call_count for name, route in details.items()}
-        second, api = run(tmp_path)
-        assert {name: route.call_count for name, route in details.items()} == calls
-    assert api.cache.hits >= 3
-    assert first.model_dump(exclude={"coverage"}) == second.model_dump(exclude={"coverage"})
-
-
-def test_disabled_cache_still_works(tmp_path):
-    with respx.mock(assert_all_called=False) as router:
-        mock_github(router)
-        snapshot, api = run(None)
-    assert api.cache.hits == 0
+        snapshot = run(DetailWindow(files_since=since, pr_commits_since=since))
+        assert all(route.call_count == 0 for route in details.values())
     assert len(snapshot.commits) == 2
+    assert len(snapshot.pull_requests) == 1
 
 
 @pytest.mark.parametrize(
@@ -185,4 +170,4 @@ def test_persistent_rate_limit_fails_the_run(path):
             )
         )
         with pytest.raises(RateLimitError):
-            run(None)
+            run()

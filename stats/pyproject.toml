@@ -1,0 +1,45 @@
+[project]
+name = "mystats"
+version = "0.1.0"
+description = "Collect and summarise personal activity data, starting with GitHub profile statistics."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Cam Race" }]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "jinja2>=3.1",
+    "tzdata>=2024.1",
+]
+
+[project.urls]
+Repository = "https://github.com/cjrace/cjrace"
+
+[project.scripts]
+mystats = "mystats.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "respx>=0.21",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mystats"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

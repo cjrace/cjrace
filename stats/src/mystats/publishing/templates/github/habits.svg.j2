@@ -1,0 +1,19 @@
+{% extends "github/_base.svg.j2" %}
+{% block body %}
+{% for day in days %}
+  <text x="25" y="{{ day.y + 9 }}" class="small">{{ day.label }}</text>
+{% for cell in day.cells %}
+  <rect x="{{ cell.x }}" y="{{ day.y }}" width="10" height="10" rx="2" fill="{{ cell.color }}"/>
+{% endfor %}
+{% endfor %}
+{% for bar in hour_bars %}
+  <rect x="{{ bar.x }}" y="{{ bar.y }}" width="10" height="{{ bar.height }}" fill="#5e81ac"/>
+{% endfor %}
+{% for tick in ticks %}
+  <text x="{{ tick.x }}" y="{{ tick_y }}" class="small" text-anchor="middle">{{ tick.label }}</text>
+{% endfor %}
+{% for fact in facts %}
+  <text x="350" y="{{ 62 + loop.index0 * 42 }}" class="muted">{{ fact.label }}</text>
+  <text x="350" y="{{ 80 + loop.index0 * 42 }}" class="big">{{ fact.value }}</text>
+{% endfor %}
+{% endblock %}

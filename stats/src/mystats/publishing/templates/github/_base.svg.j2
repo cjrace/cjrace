@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">{{ title }}</title>
+  <desc id="desc">{{ desc }}</desc>
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
+    .label { font-size: 13px; fill: #d8dee9; }
+    .value { font-size: 13px; font-weight: 600; fill: #eceff4; }
+    .big { font-size: 16px; font-weight: 600; fill: #88c0d0; }
+    .muted { font-size: 11px; fill: #8f9cb3; }
+    .small { font-size: 11px; fill: #8f9cb3; }
+  </style>
+  <rect x="0.5" y="0.5" rx="4.5" width="{{ width - 1 }}" height="{{ height - 1 }}" fill="#2e3440" stroke="#e4e2e2"/>
+  <text x="25" y="35" class="header">{{ heading }}</text>
+{% block body %}{% endblock %}
+{% for line in footer_lines %}
+  <text x="25" y="{{ height - 14 - (footer_lines | length - 1 - loop.index0) * 14 }}" class="small">{{ line }}</text>
+{% endfor %}
+</svg>

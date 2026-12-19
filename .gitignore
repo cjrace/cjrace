@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.cache/
+out/
+
+# Local-only files: never commit (they can hold tokens or private repo names)
+.env
+.env.*
+mystats.toml
+.claude/
+SETUP.md

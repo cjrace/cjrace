@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from mystats import history as history_file
 from mystats.history import (
@@ -9,7 +9,7 @@ from mystats.history import (
     YearStats,
     merge,
 )
-from mystats.models import DetailWindow
+from mystats.models import DetailWindow, PullRequest, PullRequestCommit, Snapshot
 from mystats.stats import build_history, detail_window
 
 
@@ -25,28 +25,81 @@ def make(
     )
 
 
-def test_final_periods_are_kept_and_open_periods_refreshed():
+def test_finished_periods_never_fall_and_open_periods_are_refreshed():
     existing = make(
-        date(2025, 3, 5), {"2025-01": 1, "2025-02": 2, "2025-03": 3}, {"2024": 9, "2025": 9}
+        date(2025, 3, 5), {"2025-01": 5, "2025-02": 2, "2025-03": 3}, {"2024": 9, "2025": 9}
     )
     fresh = make(
-        date(2025, 3, 12), {"2025-01": 10, "2025-02": 20, "2025-03": 30}, {"2024": 1, "2025": 1}
+        date(2025, 3, 12), {"2025-01": 1, "2025-02": 20, "2025-03": 1}, {"2024": 1, "2025": 1}
     )
     merged = merge(existing, fresh)
     assert {k: m.commits for k, m in merged.months.items()} == {
-        "2025-01": 1,  # ended before the last update: final
-        "2025-02": 2,  # ended 28 Feb, last update 5 Mar: final
-        "2025-03": 30,  # still open at the last update: refreshed
+        "2025-01": 5,  # finished, and some work can no longer be read
+        "2025-02": 20,  # finished, but more work has since been merged
+        "2025-03": 1,  # still open at the last update: refreshed
     }
+    assert merged.months["2025-02"].lines_changed == {"R": 2}  # old files are not re-read
     assert merged.years["2024"].restricted_contributions == 9
     assert merged.years["2025"].restricted_contributions == 1
     assert merged.updated == date(2025, 3, 12)
 
 
-def test_month_ending_on_update_day_is_not_final():
-    existing = make(date(2025, 2, 28), {"2025-02": 2})
-    fresh = make(date(2025, 3, 2), {"2025-02": 5})
-    assert merge(existing, fresh).months["2025-02"].commits == 5
+def test_month_ending_on_update_day_is_not_finished():
+    existing = make(date(2025, 2, 28), {"2025-02": 5})
+    fresh = make(date(2025, 3, 2), {"2025-02": 2})
+    assert merge(existing, fresh).months["2025-02"].commits == 2
+
+
+def late_merge(now: datetime, window: DetailWindow) -> Snapshot:
+    """Work written on 8 January and 30 December 2025, merged the following month."""
+    days = {1: datetime(2025, 1, 8, 12, tzinfo=UTC), 2: datetime(2025, 12, 30, 12, tzinfo=UTC)}
+    merges = {1: datetime(2025, 2, 10, tzinfo=UTC), 2: datetime(2026, 1, 20, tzinfo=UTC)}
+    pull_requests = []
+    for number, written in days.items():
+        if written > now:
+            continue
+        merged = merges[number] if merges[number] <= now else None
+        read = merged is not None and merged >= window.pr_commits_since
+        commits = [
+            PullRequestCommit(sha=f"{number}-{i}", authored_at=when, author_login="cjrace")
+            for i, when in enumerate(written.replace(minute=m) for m in range(5))
+        ]
+        pull_requests.append(
+            PullRequest(
+                repo="org/b",
+                number=number,
+                created_at=written,
+                merged_at=merged,
+                commits=commits if read else None,
+            )
+        )
+    # GitHub's calendar also gains the commits once they are merged.
+    calendar = {
+        written.date(): 6 if merges[number] <= now else 1
+        for number, written in days.items()
+        if written <= now
+    }
+    return Snapshot(
+        account_created=datetime(2025, 1, 1, tzinfo=UTC),
+        retrieved_at=now,
+        repositories={"org/b": "org"},
+        calendar=calendar,
+        pull_requests=pull_requests,
+    )
+
+
+def test_weekly_runs_add_work_merged_after_its_month_or_year_ended():
+    now, end = datetime(2025, 1, 5, tzinfo=UTC), datetime(2027, 3, 1, tzinfo=UTC)
+    history = None
+    while now < end:
+        history = build_history(late_merge(now, detail_window(history)), history)
+        now += timedelta(days=7)
+
+    for month in ("2025-01", "2025-12"):
+        assert history.months[month].commits == 5
+        assert history.months[month].contributions == 6
+    # Ten commits and two opened pull requests.
+    assert sum(history.years["2025"].weekday_hour.values()) == 12
 
 
 def test_detail_for_lost_repositories_survives():
@@ -97,7 +150,11 @@ def test_reading_only_recent_detail_gives_the_same_history_as_reading_everything
         assert build_history(trimmed, previous) == build_history(snapshot, previous)
 
 
-def test_detail_window_covers_the_month_and_year_of_the_last_run():
+def test_detail_window_covers_the_last_12_months_and_the_year_they_start_in():
+    window = detail_window(make(date(2026, 11, 1), {}))
+    assert window.files_since.date() == date(2026, 11, 1)
+    assert window.pr_commits_since.date() == date(2025, 1, 1)
+
     window = detail_window(make(date(2026, 12, 20), {}))
     assert window.files_since.date() == date(2026, 12, 1)
     assert window.pr_commits_since.date() == date(2026, 1, 1)

@@ -1,8 +1,9 @@
 """The permanent, public-safe history file.
 
 The file holds monthly and yearly aggregates only: no repository names, file
-paths or daily data. Periods that had already ended when the file was last
-written are never rewritten, so detail survives losing access to a repository.
+paths or daily data. Figures for a finished month or year can rise, as work on a
+branch only becomes visible when its pull request merges, but they never fall.
+That way they survive losing access to a repository.
 """
 
 from __future__ import annotations
@@ -87,12 +88,48 @@ def is_current(history: History) -> bool:
     )
 
 
+def _highest(old: RepoCounts, new: RepoCounts) -> RepoCounts:
+    return RepoCounts(
+        own=max(old.own, new.own),
+        org=max(old.org, new.org),
+        external=max(old.external, new.external),
+    )
+
+
+def _finished_month(old: MonthStats, new: MonthStats) -> MonthStats:
+    """The higher of each count. Lines stay as stored, as old files are not re-read."""
+    counts = (
+        "contributions",
+        "days_covered",
+        "commits",
+        "prs_opened",
+        "prs_merged",
+        "reviews",
+        "collaborative",
+    )
+    update = {name: max(getattr(old, name), getattr(new, name)) for name in counts}
+    update["repos_contributed"] = _highest(old.repos_contributed, new.repos_contributed)
+    return old.model_copy(update=update)
+
+
+def _finished_year(old: YearStats, new: YearStats) -> YearStats:
+    slots = sorted(old.weekday_hour.keys() | new.weekday_hour.keys())
+    return YearStats(
+        weekday_hour={
+            slot: max(old.weekday_hour.get(slot, 0), new.weekday_hour.get(slot, 0))
+            for slot in slots
+        },
+        restricted_contributions=max(old.restricted_contributions, new.restricted_contributions),
+        repos_contributed=_highest(old.repos_contributed, new.repos_contributed),
+    )
+
+
 def merge(existing: History | None, fresh: History) -> History:
     """Combine a stored history with freshly calculated figures.
 
-    Periods that ended before the stored file was last updated are final and are
-    kept as stored. Everything else comes from the fresh calculation. A change of
-    schema or methodology version replaces the stored history entirely.
+    Periods that ended before the stored file was last updated keep the higher of
+    the stored and fresh counts. Later periods come from the fresh calculation. A
+    change of schema or methodology version replaces the stored history entirely.
     """
     if existing is None or not is_current(existing):
         return fresh
@@ -100,22 +137,18 @@ def merge(existing: History | None, fresh: History) -> History:
     months = dict(fresh.months)
     for key, stats in existing.months.items():
         if month_end(key) < existing.updated:
-            months[key] = stats
+            months[key] = _finished_month(stats, months.get(key, MonthStats()))
     years = dict(fresh.years)
     for key, stats in existing.years.items():
         if year_end(key) < existing.updated:
-            years[key] = stats
+            years[key] = _finished_year(stats, years.get(key, YearStats()))
 
-    old, new = existing.repos_contributed_all_time, fresh.repos_contributed_all_time
-    repos = RepoCounts(
-        own=max(old.own, new.own),
-        org=max(old.org, new.org),
-        external=max(old.external, new.external),
-    )
     return fresh.model_copy(
         update={
             "account_created": min(existing.account_created, fresh.account_created),
-            "repos_contributed_all_time": repos,
+            "repos_contributed_all_time": _highest(
+                existing.repos_contributed_all_time, fresh.repos_contributed_all_time
+            ),
             "months": dict(sorted(months.items())),
             "years": dict(sorted(years.items())),
         }

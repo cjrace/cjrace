@@ -171,3 +171,40 @@ def test_persistent_rate_limit_fails_the_run(path):
         )
         with pytest.raises(RateLimitError):
             run()
+
+
+def test_pull_requests_and_reviews_are_read_from_every_page():
+    """Two pages of each, where the first also has an entry that can't be seen."""
+    cursors = []
+
+    def two_pages(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        if "cursor" not in body["variables"]:
+            return graphql_handler(request)
+        cursor = body["variables"]["cursor"]
+        cursors.append(cursor)
+        number = 2 if cursor else 1
+        pr = {
+            "number": number,
+            "createdAt": f"2026-01-0{number}T10:00:00Z",
+            "mergedAt": None,
+            "mergeCommit": None,
+            "repository": OWN,
+        }
+        page = {
+            "nodes": [{"occurredAt": pr["createdAt"], "pullRequest": pr}]
+            + ([] if cursor else [None, {"pullRequest": None}]),
+            "pageInfo": {"hasNextPage": not cursor, "endCursor": None if cursor else "page2"},
+        }
+        kinds = ("pullRequestContributions", "pullRequestReviewContributions")
+        collection = {kind: page for kind in kinds if f"{kind}(" in body["query"]}
+        return httpx.Response(200, json={"data": {"user": {"contributionsCollection": collection}}})
+
+    with respx.mock(assert_all_called=False) as router:
+        mock_github(router)
+        router.post(f"{BASE}/graphql").mock(side_effect=two_pages)
+        snapshot = run()
+    years = 2
+    assert cursors == [None, "page2"] * 2 * years
+    assert [pr.number for pr in snapshot.pull_requests] == [1, 2] * years
+    assert [review.submitted_at.day for review in snapshot.reviews] == [1, 2] * years

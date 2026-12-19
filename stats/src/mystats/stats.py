@@ -107,18 +107,18 @@ def first_recent_month(as_of: date) -> str:
 def detail_window(previous: History | None) -> DetailWindow:
     """How far back a run must read detail; everything if there is no usable history.
 
-    Months that ended before the stored history was written are never rewritten,
-    so their changed files are not needed. The habits and repository figures for
-    the current year and the last 12 months are recalculated, so commits inside
-    pull requests are needed for 12 months, which always includes this year.
+    Lines for finished months are never recalculated, so older files are not
+    needed. Commits inside pull requests are needed for the last 12 months, and for
+    the whole of the year that starts in, so that work merged after a month or year
+    has ended is still added to it.
     """
     if previous is None or not is_current(previous):
         return DetailWindow()
     updated = previous.updated
-    year, month = (int(part) for part in first_recent_month(updated).split("-"))
+    first_year = int(first_recent_month(updated)[:4])
     return DetailWindow(
         files_since=datetime(updated.year, updated.month, 1, tzinfo=TIMEZONE),
-        pr_commits_since=datetime(year, month, 1, tzinfo=TIMEZONE),
+        pr_commits_since=datetime(first_year, 1, 1, tzinfo=TIMEZONE),
     )
 
 

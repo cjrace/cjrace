@@ -33,15 +33,16 @@ Private and organisation work is included only as totals. The build stops withou
 
 ## Limits
 
-- Commits outside a pull request are only seen on default branches.
+- Commits outside a pull request are only seen on default branches. If they arrive there after the month they were written in has ended, their lines are not counted.
+- A commit is missed if its pull request takes more than about a year to merge.
 - A merged pull request's lines are all credited to me, even if someone else helped.
 - GitHub lists at most 100 repositories a year for commits, 300 files for a commit and 3,000 for a pull request.
 
 ## The history file
 
-Months and years are final once they have ended, so figures survive if I lose access to a repository. It also means each run only reads the detail of recent work.
+Counts for a finished month or year can go up but never down. They go up when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
 
-Changing what is counted therefore only affects the current month or year onwards. To recalculate everything, increase `METHODOLOGY_VERSION` in [`history.py`](src/mystats/history.py). The next run then makes thousands of requests, and loses detail for repositories I can no longer read.
+Changing what is counted therefore does not fully apply to finished months and years. To recalculate everything, increase `METHODOLOGY_VERSION` in [`history.py`](src/mystats/history.py). The next run then makes thousands of requests, and loses detail for repositories I can no longer read.
 
 ## Working on it
 

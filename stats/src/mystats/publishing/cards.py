@@ -88,7 +88,7 @@ def stats_context(summary: PublicSummary) -> dict:
     a, r = summary.all_time, summary.last_year
     rows = [
         ("Contributions", a.contributions, r.contributions),
-        ("Commits", a.commits, r.commits),
+        ("Commits, incl. PR branches", a.commits, r.commits),
         ("Pull requests opened", a.prs_opened, r.prs_opened),
         ("Pull requests merged", a.prs_merged, r.prs_merged),
         ("Code reviews", a.reviews, r.reviews),

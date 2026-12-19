@@ -1,307 +1,63 @@
-
-      <svg
-        width="300"
-        height="215"
-        viewBox="0 0 300 215"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-labelledby="descId"
-      >
-        <title id="titleId"></title>
-        <desc id="descId"></desc>
-        <style>
-          .header {
-            font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #81a1c1;
-            animation: fadeInAnimation 0.8s ease-in-out forwards;
-          }
-          @supports(-moz-appearance: auto) {
-            /* Selector detects Firefox */
-            .header { font-size: 15.5px; }
-          }
-          
-    @keyframes slideInAnimation {
-      from {
-        width: 0;
-      }
-      to {
-        width: calc(100%-100px);
-      }
-    }
-    @keyframes growWidthAnimation {
-      from {
-        width: 0;
-      }
-      to {
-        width: 100%;
-      }
-    }
-    .stat {
-      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: #d8dee9;
-    }
-    @supports(-moz-appearance: auto) {
-      /* Selector detects Firefox */
-      .stat { font-size:12px; }
-    }
-    .bold { font-weight: 700 }
-    .lang-name {
-      font: 400 11px "Segoe UI", Ubuntu, Sans-Serif;
-      fill: #d8dee9;
-    }
-    .stagger {
-      opacity: 0;
-      animation: fadeInAnimation 0.3s ease-in-out forwards;
-    }
-    #rect-mask rect{
-      animation: slideInAnimation 1s ease-in-out forwards;
-    }
-    .lang-progress{
-      animation: growWidthAnimation 0.6s ease-in-out forwards;
-    }
-    
-
-          
-      /* Animations */
-      @keyframes scaleInAnimation {
-        from {
-          transform: translate(-5px, 5px) scale(0);
-        }
-        to {
-          transform: translate(-5px, 5px) scale(1);
-        }
-      }
-      @keyframes fadeInAnimation {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-    
-          
-        </style>
-
-        
-
-        <rect
-          data-testid="card-bg"
-          x="0.5"
-          y="0.5"
-          rx="4.5"
-          height="99%"
-          stroke="#e4e2e2"
-          width="299"
-          fill="#2e3440"
-          stroke-opacity="1"
-        />
-
-        
-      <g
-        data-testid="card-title"
-        transform="translate(25, 35)"
-      >
-        <g transform="translate(0, 0)">
-      <text
-        x="0"
-        y="0"
-        class="header"
-        data-testid="header"
-      >Most Used Languages</text>
-    </g>
-      </g>
-    
-
-        <g
-          data-testid="main-card-body"
-          transform="translate(0, 55)"
-        >
-          
-    <svg data-testid="lang-items" x="25">
-      
-  
-      <mask id="rect-mask">
-          <rect x="0" y="0" width="250" height="8" fill="white" rx="5"/>
-        </mask>
-        
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="0"
-          y="0"
-          width="180.29"
-          height="8"
-          fill="#3178c6"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="180.29"
-          y="0"
-          width="19.09"
-          height="8"
-          fill="#198CE7"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="199.38"
-          y="0"
-          width="15.97"
-          height="8"
-          fill="#663399"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="215.35"
-          y="0"
-          width="12.09"
-          height="8"
-          fill="#f1e05a"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="227.44"
-          y="0"
-          width="19.3"
-          height="8"
-          fill="#e34c26"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="236.74"
-          y="0"
-          width="14.91"
-          height="8"
-          fill="#c6538c"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="241.65"
-          y="0"
-          width="14.36"
-          height="8"
-          fill="#ff5a03"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="246.01000000000002"
-          y="0"
-          width="12.36"
-          height="8"
-          fill="#3572A5"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="248.37000000000003"
-          y="0"
-          width="11.04"
-          height="8"
-          fill="#f34b7d"
-        />
-      
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="249.41000000000003"
-          y="0"
-          width="10.59"
-          height="8"
-          fill="#dea584"
-        />
-      
-      
-    <g transform="translate(0, 25)">
-      <g transform="translate(0, 0)"><g transform="translate(0, 0)">
-    <g class="stagger" style="animation-delay: 450ms">
-      <circle cx="5" cy="6" r="5" fill="#3178c6" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        TypeScript 72.12%
-      </text>
-    </g>
-  </g><g transform="translate(0, 25)">
-    <g class="stagger" style="animation-delay: 600ms">
-      <circle cx="5" cy="6" r="5" fill="#198CE7" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        R 7.63%
-      </text>
-    </g>
-  </g><g transform="translate(0, 50)">
-    <g class="stagger" style="animation-delay: 750ms">
-      <circle cx="5" cy="6" r="5" fill="#663399" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        CSS 6.39%
-      </text>
-    </g>
-  </g><g transform="translate(0, 75)">
-    <g class="stagger" style="animation-delay: 900ms">
-      <circle cx="5" cy="6" r="5" fill="#f1e05a" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        JavaScript 4.83%
-      </text>
-    </g>
-  </g><g transform="translate(0, 100)">
-    <g class="stagger" style="animation-delay: 1050ms">
-      <circle cx="5" cy="6" r="5" fill="#e34c26" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        HTML 3.72%
-      </text>
-    </g>
-  </g></g><g transform="translate(150, 0)"><g transform="translate(0, 0)">
-    <g class="stagger" style="animation-delay: 450ms">
-      <circle cx="5" cy="6" r="5" fill="#c6538c" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        SCSS 1.96%
-      </text>
-    </g>
-  </g><g transform="translate(0, 25)">
-    <g class="stagger" style="animation-delay: 600ms">
-      <circle cx="5" cy="6" r="5" fill="#ff5a03" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        Astro 1.75%
-      </text>
-    </g>
-  </g><g transform="translate(0, 50)">
-    <g class="stagger" style="animation-delay: 750ms">
-      <circle cx="5" cy="6" r="5" fill="#3572A5" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        Python 0.95%
-      </text>
-    </g>
-  </g><g transform="translate(0, 75)">
-    <g class="stagger" style="animation-delay: 900ms">
-      <circle cx="5" cy="6" r="5" fill="#f34b7d" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        C++ 0.42%
-      </text>
-    </g>
-  </g><g transform="translate(0, 100)">
-    <g class="stagger" style="animation-delay: 1050ms">
-      <circle cx="5" cy="6" r="5" fill="#dea584" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
-        Rust 0.24%
-      </text>
-    </g>
-  </g></g>
-    </g>
-  
-    </svg>
-  
-        </g>
-      </svg>
-    
+<svg xmlns="http://www.w3.org/2000/svg" width="227" height="420" viewBox="0 0 227 420" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Contribution-weighted programming languages</title>
+  <desc id="desc">Share of lines changed in my commits and merged pull requests: R 42.5%, TypeScript 20.8%, HTML 14.6%, Quarto 14.0%, CSS 3.1%, RMarkdown 1.7%, SCSS 1.3%, JavaScript 0.9%, Python 0.3%, Astro 0.2%, Other 0.5%. 96.5% of changed lines were excluded as data, generated or vendored files, and 90.6% of contributions could be classified.</desc>
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
+    .label { font-size: 13px; fill: #d8dee9; }
+    .value { font-size: 13px; font-weight: 600; fill: #eceff4; }
+    .big { font-size: 16px; font-weight: 600; fill: #88c0d0; }
+    .muted { font-size: 11px; fill: #8f9cb3; }
+    .small { font-size: 11px; fill: #8f9cb3; }
+  </style>
+  <rect x="0.5" y="0.5" rx="4.5" width="226" height="419" fill="#2e3440" stroke="#e4e2e2"/>
+  <text x="25" y="35" class="header">Languages I write</text>
+  <text x="25" y="64" class="label">R</text>
+  <text x="202" y="64" class="value" text-anchor="end">42.5%</text>
+  <rect x="25" y="70" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="70" width="177.0" height="7" rx="3.5" fill="#198CE7"/>
+  <text x="25" y="91" class="label">TypeScript</text>
+  <text x="202" y="91" class="value" text-anchor="end">20.8%</text>
+  <rect x="25" y="97" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="97" width="86.5" height="7" rx="3.5" fill="#3178c6"/>
+  <text x="25" y="118" class="label">HTML</text>
+  <text x="202" y="118" class="value" text-anchor="end">14.6%</text>
+  <rect x="25" y="124" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="124" width="60.7" height="7" rx="3.5" fill="#e34c26"/>
+  <text x="25" y="145" class="label">Quarto</text>
+  <text x="202" y="145" class="value" text-anchor="end">14.0%</text>
+  <rect x="25" y="151" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="151" width="58.4" height="7" rx="3.5" fill="#75AADB"/>
+  <text x="25" y="172" class="label">CSS</text>
+  <text x="202" y="172" class="value" text-anchor="end">3.1%</text>
+  <rect x="25" y="178" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="178" width="13.0" height="7" rx="3.5" fill="#663399"/>
+  <text x="25" y="199" class="label">RMarkdown</text>
+  <text x="202" y="199" class="value" text-anchor="end">1.7%</text>
+  <rect x="25" y="205" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="205" width="6.9" height="7" rx="3.5" fill="#198ce7"/>
+  <text x="25" y="226" class="label">SCSS</text>
+  <text x="202" y="226" class="value" text-anchor="end">1.3%</text>
+  <rect x="25" y="232" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="232" width="5.5" height="7" rx="3.5" fill="#c6538c"/>
+  <text x="25" y="253" class="label">JavaScript</text>
+  <text x="202" y="253" class="value" text-anchor="end">0.9%</text>
+  <rect x="25" y="259" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="259" width="3.7" height="7" rx="3.5" fill="#f1e05a"/>
+  <text x="25" y="280" class="label">Python</text>
+  <text x="202" y="280" class="value" text-anchor="end">0.3%</text>
+  <rect x="25" y="286" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="286" width="1.2" height="7" rx="3.5" fill="#3572A5"/>
+  <text x="25" y="307" class="label">Astro</text>
+  <text x="202" y="307" class="value" text-anchor="end">0.2%</text>
+  <rect x="25" y="313" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="313" width="1.0" height="7" rx="3.5" fill="#ff5a03"/>
+  <text x="25" y="334" class="label">Other</text>
+  <text x="202" y="334" class="value" text-anchor="end">0.5%</text>
+  <rect x="25" y="340" width="177" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="340" width="2.1" height="7" rx="3.5" fill="#4c566a"/>
+  <text x="25" y="364" class="small">Lines changed in my commits and PRs</text>
+  <text x="25" y="378" class="small">Excludes data, generated, vendored:</text>
+  <text x="25" y="392" class="small">96.5% of all changed lines</text>
+  <text x="25" y="406" class="small">90.6% of contributions classified</text>
+</svg>

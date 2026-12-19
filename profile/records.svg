@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="227" height="420" viewBox="0 0 227 420" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Personal GitHub records</title>
+  <desc id="desc">Longest streak: 20 days (22 Sep 2025 to 11 Oct 2025); Busiest month: Jul 2024 (225 contributions); Busiest single day: 10 Feb 2024 (95 contributions); Favourite month: March (2.9 contributions a day); Most collaborative year: 2024 (258 PRs and reviews for others); Most active year: 2024 (1,291 contributions).</desc>
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
+    .label { font-size: 13px; fill: #d8dee9; }
+    .value { font-size: 13px; font-weight: 600; fill: #eceff4; }
+    .big { font-size: 16px; font-weight: 600; fill: #88c0d0; }
+    .muted { font-size: 11px; fill: #8f9cb3; }
+    .small { font-size: 11px; fill: #8f9cb3; }
+  </style>
+  <rect x="0.5" y="0.5" rx="4.5" width="226" height="419" fill="#2e3440" stroke="#e4e2e2"/>
+  <text x="25" y="35" class="header">Personal records</text>
+  <text x="25" y="62" class="muted">Longest streak</text>
+  <text x="25" y="79" class="big">20 days</text>
+  <text x="25" y="93" class="small">22 Sep 2025 to 11 Oct 2025</text>
+  <text x="25" y="116" class="muted">Busiest month</text>
+  <text x="25" y="133" class="big">Jul 2024</text>
+  <text x="25" y="147" class="small">225 contributions</text>
+  <text x="25" y="170" class="muted">Busiest single day</text>
+  <text x="25" y="187" class="big">10 Feb 2024</text>
+  <text x="25" y="201" class="small">95 contributions</text>
+  <text x="25" y="224" class="muted">Favourite month</text>
+  <text x="25" y="241" class="big">March</text>
+  <text x="25" y="255" class="small">2.9 contributions a day</text>
+  <text x="25" y="278" class="muted">Most collaborative year</text>
+  <text x="25" y="295" class="big">2024</text>
+  <text x="25" y="309" class="small">258 PRs and reviews for others</text>
+  <text x="25" y="332" class="muted">Most active year</text>
+  <text x="25" y="349" class="big">2024</text>
+  <text x="25" y="363" class="small">1,291 contributions</text>
+  <text x="25" y="392" class="small">Since Jul 2019</text>
+  <text x="25" y="406" class="small">Data to 19 Dec 2026</text>
+</svg>

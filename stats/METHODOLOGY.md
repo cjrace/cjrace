@@ -53,7 +53,7 @@ Presentation and training repositories listed in `excluded_repos` (see [`config.
 ## Activity statistics
 
 - **Contributions**: GitHub's calendar total, which includes private contributions when "Include private contributions on my profile" is turned on.
-- **Commits**: distinct commits I authored, both default-branch commits and commits in my merged PRs. Rebased duplicates are removed.
+- **Commits**: distinct commits I authored, both default-branch commits and commits in my merged PRs. Rebased duplicates are removed. This is usually higher than GitHub's own count, because a squash merge leaves only one commit on the default branch while the commits on the PR branch are still counted here.
 - **Last 12 months**: the current month plus the 11 before it.
 - **Repositories contributed to**: distinct repositories with a commit, PR or review from me. The all-time figure never decreases, so a repository I can no longer see is still counted.
 

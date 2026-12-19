@@ -42,7 +42,7 @@ Private and organisation work is included only as totals. The build stops withou
 
 ## The history file
 
-Counts for a finished month or year can go up but never down. They go up when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository. The longest streak and busiest day work the same way. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
+Counts for a month or year can go up but never down. They can go up after it ends when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository, and the weekly run keeps counts from a run by hand that could read more. The exception is repositories contributed to in the last 12 months, which is worked out afresh each time. The longest streak and busiest day work the same way. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
 
 Changing what is counted therefore does not fully apply to finished months and years. To recalculate everything, increase `METHODOLOGY_VERSION` in [`history.py`](src/mystats/history.py). The next run then makes thousands of requests, and loses detail for repositories I can no longer read.
 
@@ -72,4 +72,4 @@ The workflow reads GitHub with a fine-grained personal access token, saved as th
 - **Repository access:** all repositories
 - **Permissions:** `Contents` and `Pull requests`, both read-only
 
-That covers all public repositories and my own private ones. A fine-grained token only works for one owner, so new work in an organisation's private repositories only counts towards contributions. To include it, run the tool by hand with a token that can read those repositories, on or after the 1st of the next month and before that month's first Sunday run. The run prints a note if it could not read something.
+That covers all public repositories and my own private ones. A fine-grained token only works for one owner, so new work in private repositories that belong to an organisation or someone else only counts towards contributions. To include it, run the tool by hand with a token that can read those repositories. To include its languages too, do that on or after the 1st of the next month and before that month's first Sunday run. The run prints a note if it could not read something.

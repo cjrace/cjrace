@@ -1,10 +1,10 @@
 """The permanent, public-safe history file.
 
 The file holds monthly and yearly aggregates, plus the longest streak and busiest
-day: no repository names, file paths or other daily data. Figures for a finished
-month or year can rise, as work on a branch only becomes visible when its pull
-request merges, but they never fall. That way they survive losing access to a
-repository.
+day: no repository names, file paths or other daily data. Counts can rise, as work
+on a branch only becomes visible when its pull request merges, but they never fall.
+That way they survive losing access to a repository, or a run with a token that can
+read less than the last one.
 """
 
 from __future__ import annotations
@@ -110,8 +110,10 @@ def _highest(old: RepoCounts, new: RepoCounts) -> RepoCounts:
     )
 
 
-def _finished_month(old: MonthStats, new: MonthStats) -> MonthStats:
-    """The higher of each count. Lines stay as stored, as old files are not re-read."""
+def _merge_month(old: MonthStats, new: MonthStats, finished: bool) -> MonthStats:
+    """The higher of each count. Lines for a finished month stay as stored, as its
+    files are not re-read; otherwise they come from the new run.
+    """
     counts = (
         "contributions",
         "days_covered",
@@ -123,18 +125,18 @@ def _finished_month(old: MonthStats, new: MonthStats) -> MonthStats:
     )
     update = {name: max(getattr(old, name), getattr(new, name)) for name in counts}
     update["repos_contributed"] = _highest(old.repos_contributed, new.repos_contributed)
-    return old.model_copy(update=update)
+    return (old if finished else new).model_copy(update=update)
 
 
-def _finished_year(old: YearStats, new: YearStats) -> YearStats:
+def _merge_year(old: YearStats, new: YearStats, finished: bool) -> YearStats:
     slots = sorted(old.weekday_hour.keys() | new.weekday_hour.keys())
     return YearStats(
         weekday_hour={
             slot: max(old.weekday_hour.get(slot, 0), new.weekday_hour.get(slot, 0))
             for slot in slots
         },
-        # As stored: losing access later does not undo what was already found.
-        restricted_contributions=old.restricted_contributions,
+        # Losing access after the year ends does not undo what was already found.
+        restricted_contributions=(old if finished else new).restricted_contributions,
         repos_contributed=_highest(old.repos_contributed, new.repos_contributed),
     )
 
@@ -142,21 +144,21 @@ def _finished_year(old: YearStats, new: YearStats) -> YearStats:
 def merge(existing: History | None, fresh: History) -> History:
     """Combine a stored history with freshly calculated figures.
 
-    Periods that ended before the stored file was last updated keep the higher of
-    the stored and fresh counts. Later periods come from the fresh calculation. A
-    change of schema or methodology version replaces the stored history entirely.
+    Counts keep the higher of the two. A period is finished if it ended before the
+    stored file was last updated. A change of schema or methodology version replaces
+    the stored history entirely.
     """
     if existing is None or not is_current(existing):
         return fresh
 
     months = dict(fresh.months)
     for key, stats in existing.months.items():
-        if month_end(key) < existing.updated:
-            months[key] = _finished_month(stats, months.get(key, MonthStats()))
+        finished = month_end(key) < existing.updated
+        months[key] = _merge_month(stats, months.get(key, MonthStats()), finished)
     years = dict(fresh.years)
     for key, stats in existing.years.items():
-        if year_end(key) < existing.updated:
-            years[key] = _finished_year(stats, years.get(key, YearStats()))
+        finished = year_end(key) < existing.updated
+        years[key] = _merge_year(stats, years.get(key, YearStats()), finished)
 
     streaks = [s for s in (existing.longest_streak, fresh.longest_streak) if s]
     busiest = [d for d in (existing.busiest_day, fresh.busiest_day) if d]

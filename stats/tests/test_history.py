@@ -27,7 +27,7 @@ def make(
     )
 
 
-def test_finished_periods_never_fall_and_open_periods_are_refreshed():
+def test_counts_never_fall_and_open_periods_take_new_lines():
     existing = make(
         date(2025, 3, 5), {"2025-01": 5, "2025-02": 2, "2025-03": 3}, {"2024": 9, "2025": 9}
     )
@@ -38,8 +38,9 @@ def test_finished_periods_never_fall_and_open_periods_are_refreshed():
     assert {k: m.commits for k, m in merged.months.items()} == {
         "2025-01": 5,  # finished, and some work can no longer be read
         "2025-02": 20,  # finished, but more work has since been merged
-        "2025-03": 1,  # still open at the last update: refreshed
+        "2025-03": 3,  # still open, and this run could read less than the last one
     }
+    assert merged.months["2025-03"].lines_changed == {"R": 1}  # still open: recalculated
     assert merged.months["2025-02"].lines_changed == {"R": 2}  # old files are not re-read
     assert merged.years["2024"].restricted_contributions == 9
     assert merged.years["2025"].restricted_contributions == 1
@@ -49,7 +50,23 @@ def test_finished_periods_never_fall_and_open_periods_are_refreshed():
 def test_month_ending_on_update_day_is_not_finished():
     existing = make(date(2025, 2, 28), {"2025-02": 5})
     fresh = make(date(2025, 3, 2), {"2025-02": 2})
-    assert merge(existing, fresh).months["2025-02"].commits == 2
+    assert merge(existing, fresh).months["2025-02"].lines_changed == {"R": 2}
+
+
+def test_a_token_that_reads_less_does_not_remove_current_work():
+    """A run by hand can see a private pull request that the weekly run cannot."""
+    now = datetime(2025, 1, 12, tzinfo=UTC)
+    full = late_merge(now, DetailWindow())
+    by_hand = build_history(full)
+    limited = full.model_copy(
+        update={"pull_requests": [], "retrieved_at": datetime(2025, 1, 19, tzinfo=UTC)}
+    )
+    weekly = build_history(limited, by_hand)
+    assert weekly.months["2025-01"].prs_opened == 1
+    assert weekly.years["2025"].weekday_hour == by_hand.years["2025"].weekday_hour
+    assert sum(weekly.years["2025"].weekday_hour.values()) == 1
+    # A moving window has to be able to fall, so this is always recalculated.
+    assert weekly.repos_contributed_last_12_months.total == 0
 
 
 def late_merge(now: datetime, window: DetailWindow) -> Snapshot:

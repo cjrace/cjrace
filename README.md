@@ -1,14 +1,10 @@
 ## Hey, I'm Cam 👋
 
-🔭 Statistician, developer and digital leader based in North East England.
+I lead statistics and digital work in government. I'm based in North East England and care about making public data easier for people to find, use and build on.
 
-⚡ Interested in open data, open-source software and making information more accessible and useful.
+I still enjoy getting hands-on with code, mostly in R, Python and TypeScript.
 
-💻 Still enjoy getting hands-on with code, mostly in R, Python and TypeScript.
-
-💬 Always happy to talk about tidy data, data visualisation, accessibility, APIs and R development.
-
-🔎 Have a look at [dfe-analytical-services](https://github.com/dfe-analytical-services)
+There's more about my projects, writing and talks at [cjrace.co.uk](https://www.cjrace.co.uk/).
 
 <p>
 <picture>

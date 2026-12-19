@@ -59,7 +59,7 @@ class Snapshot(BaseModel):
     commits: list[Commit] = Field(default_factory=list)
     pull_requests: list[PullRequest] = Field(default_factory=list)
     reviews: list[Review] = Field(default_factory=list)
-    # Contributions to private repositories the token cannot see, by year.
+    # Private contributions GitHub counts but that could not be found, by year.
     restricted_contributions: dict[int, int] = Field(default_factory=dict)
     notes: list[str] = Field(default_factory=list)
 

@@ -12,12 +12,12 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 @pytest.fixture
 def summary(snapshot):
-    return summarise(build_history(snapshot), snapshot.calendar)
+    return summarise(build_history(snapshot))
 
 
 @pytest.fixture
 def empty_summary():
-    return summarise(History(updated=date(2025, 1, 1), account_created=date(2025, 1, 1)), {})
+    return summarise(History(updated=date(2025, 1, 1), account_created=date(2025, 1, 1)))
 
 
 @pytest.mark.parametrize("which", ["summary", "empty_summary"])

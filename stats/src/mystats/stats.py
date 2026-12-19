@@ -9,10 +9,12 @@ from datetime import date, datetime, timedelta
 
 from mystats.config import TIMEZONE, TOP_LANGUAGES, USERNAME, is_excluded
 from mystats.history import (
+    BusiestDay,
     CoverageSummary,
     History,
     MonthStats,
     RepoCounts,
+    Streak,
     YearStats,
     is_current,
     merge,
@@ -91,6 +93,27 @@ def authored_commit_times(snapshot: Snapshot) -> list[tuple[str, datetime]]:
 # History -------------------------------------------------------------------
 
 
+def longest_streak(days: dict[date, int]) -> Streak | None:
+    best: Streak | None = None
+    start = previous = None
+    for day in sorted(day for day, count in days.items() if count):
+        if previous is None or day - previous != timedelta(days=1):
+            start = day
+        length = (day - start).days + 1
+        if best is None or length > best.days:
+            best = Streak(days=length, start=start, end=day)
+        previous = day
+    return best
+
+
+def busiest_day(days: dict[date, int]) -> BusiestDay | None:
+    """The earliest day with the most contributions."""
+    if not any(days.values()):
+        return None
+    best = max(sorted(days), key=lambda day: days[day])
+    return BusiestDay(date=best, contributions=days[best])
+
+
 def _local(value: datetime) -> datetime:
     return value.astimezone(TIMEZONE)
 
@@ -146,11 +169,11 @@ def build_history(snapshot: Snapshot, previous: History | None = None) -> Histor
         hours = years[str(local.year)].weekday_hour
         hours[key] = hours.get(key, 0) + 1
 
-    for day, count in snapshot.calendar.items():
-        if created <= day <= today:
-            stats = months[_month_key(day)]
-            stats.contributions += count
-            stats.days_covered += 1
+    days = {day: count for day, count in snapshot.calendar.items() if created <= day <= today}
+    for day, count in days.items():
+        stats = months[_month_key(day)]
+        stats.contributions += count
+        stats.days_covered += 1
 
     for repo, when in authored_commit_times(snapshot):
         local = _local(when)
@@ -219,6 +242,8 @@ def build_history(snapshot: Snapshot, previous: History | None = None) -> Histor
         account_created=created,
         repos_contributed_all_time=counts(all_repos),
         repos_contributed_last_12_months=counts(recent_repos),
+        longest_streak=longest_streak(days),
+        busiest_day=busiest_day(days),
         months=dict(sorted(months.items())),
         years=dict(sorted(years.items())),
     )
@@ -306,20 +331,6 @@ def _totals(months: list[MonthStats]) -> Totals:
     )
 
 
-def longest_streak(days: dict[date, int]) -> tuple[int, date | None, date | None]:
-    best = (0, None, None)
-    run_start: date | None = None
-    previous: date | None = None
-    for day in sorted(d for d, count in days.items() if count > 0):
-        if previous is None or day - previous != timedelta(days=1):
-            run_start = day
-        length = (day - run_start).days + 1
-        if length > best[0]:
-            best = (length, run_start, day)
-        previous = day
-    return best
-
-
 def favourite_month(history: History) -> tuple[int, float] | None:
     """Calendar month with the highest mean daily contributions.
 
@@ -357,7 +368,7 @@ def language_shares(lines: dict[str, int], top: int) -> list[LanguageShare]:
     return shares
 
 
-def summarise(history: History, calendar: dict[date, int]) -> PublicSummary:
+def summarise(history: History) -> PublicSummary:
     as_of = history.updated
     months = history.months
     first_recent = first_recent_month(as_of)
@@ -384,13 +395,13 @@ def summarise(history: History, calendar: dict[date, int]) -> PublicSummary:
         top_slot = (WEEKDAYS[-neg_day], -neg_hour, count)
 
     records: list[Record] = []
-    length, start, end = longest_streak(calendar)
-    if length:
+    streak = history.longest_streak
+    if streak:
         records.append(
             Record(
                 label="Longest streak",
-                value=f"{length} days",
-                detail=f"{start:%d %b %Y} to {end:%d %b %Y}",
+                value=f"{streak.days} days",
+                detail=f"{streak.start:%d %b %Y} to {streak.end:%d %b %Y}",
             )
         )
     if months:
@@ -402,13 +413,13 @@ def summarise(history: History, calendar: dict[date, int]) -> PublicSummary:
                 detail=f"{months[key].contributions:,} contributions",
             )
         )
-    if any(calendar.values()):
-        best = max(sorted(calendar), key=lambda day: calendar[day])
+    busiest = history.busiest_day
+    if busiest:
         records.append(
             Record(
                 label="Busiest single day",
-                value=f"{best:%d %b %Y}",
-                detail=f"{calendar[best]:,} contributions",
+                value=f"{busiest.date:%d %b %Y}",
+                detail=f"{busiest.contributions:,} contributions",
             )
         )
     favourite = favourite_month(history)

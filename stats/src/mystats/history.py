@@ -1,9 +1,10 @@
 """The permanent, public-safe history file.
 
-The file holds monthly and yearly aggregates only: no repository names, file
-paths or daily data. Figures for a finished month or year can rise, as work on a
-branch only becomes visible when its pull request merges, but they never fall.
-That way they survive losing access to a repository.
+The file holds monthly and yearly aggregates, plus the longest streak and busiest
+day: no repository names, file paths or other daily data. Figures for a finished
+month or year can rise, as work on a branch only becomes visible when its pull
+request merges, but they never fall. That way they survive losing access to a
+repository.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pydantic import BaseModel, Field
 
 SCHEMA_VERSION = 1
 # Bump when the attribution method changes; the history is then rebuilt.
-METHODOLOGY_VERSION = 1
+METHODOLOGY_VERSION = 2
 
 
 class RepoCounts(BaseModel):
@@ -52,6 +53,17 @@ class YearStats(BaseModel):
     repos_contributed: RepoCounts = Field(default_factory=RepoCounts)
 
 
+class Streak(BaseModel):
+    days: int
+    start: date
+    end: date
+
+
+class BusiestDay(BaseModel):
+    date: date
+    contributions: int
+
+
 class CoverageSummary(BaseModel):
     classified_share: float = 0.0
     unclassified_share: float = 0.0
@@ -67,6 +79,8 @@ class History(BaseModel):
     coverage: CoverageSummary = Field(default_factory=CoverageSummary)
     repos_contributed_all_time: RepoCounts = Field(default_factory=RepoCounts)
     repos_contributed_last_12_months: RepoCounts = Field(default_factory=RepoCounts)
+    longest_streak: Streak | None = None
+    busiest_day: BusiestDay | None = None
     months: dict[str, MonthStats] = Field(default_factory=dict)
     years: dict[str, YearStats] = Field(default_factory=dict)
 
@@ -119,7 +133,8 @@ def _finished_year(old: YearStats, new: YearStats) -> YearStats:
             slot: max(old.weekday_hour.get(slot, 0), new.weekday_hour.get(slot, 0))
             for slot in slots
         },
-        restricted_contributions=max(old.restricted_contributions, new.restricted_contributions),
+        # As stored: losing access later does not undo what was already found.
+        restricted_contributions=old.restricted_contributions,
         repos_contributed=_highest(old.repos_contributed, new.repos_contributed),
     )
 
@@ -143,12 +158,16 @@ def merge(existing: History | None, fresh: History) -> History:
         if year_end(key) < existing.updated:
             years[key] = _finished_year(stats, years.get(key, YearStats()))
 
+    streaks = [s for s in (existing.longest_streak, fresh.longest_streak) if s]
+    busiest = [d for d in (existing.busiest_day, fresh.busiest_day) if d]
     return fresh.model_copy(
         update={
             "account_created": min(existing.account_created, fresh.account_created),
             "repos_contributed_all_time": _highest(
                 existing.repos_contributed_all_time, fresh.repos_contributed_all_time
             ),
+            "longest_streak": max(streaks, key=lambda s: s.days, default=None),
+            "busiest_day": max(busiest, key=lambda d: d.contributions, default=None),
             "months": dict(sorted(months.items())),
             "years": dict(sorted(years.items())),
         }

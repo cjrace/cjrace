@@ -25,7 +25,7 @@ class LeakError(Exception):
 def build(out: Path, snapshot: Snapshot, previous: history.History | None) -> None:
     """Update the history and write the cards, unless a repository name would leak."""
     merged = build_history(snapshot, previous)
-    files = render_cards(summarise(merged, snapshot.calendar))
+    files = render_cards(summarise(merged))
     files[HISTORY_FILE] = history.dumps(merged)
 
     for content in files.values():
@@ -43,7 +43,7 @@ def run(out: Path) -> None:
         snapshot = collect(client, detail_window(previous))
     build(out, snapshot, previous)
     print(
-        f"Built cards from {len(snapshot.repositories)} repositories, "
+        f"Read {len(snapshot.repositories)} repositories and found "
         f"{len(snapshot.commits)} commits, {len(snapshot.pull_requests)} pull requests "
         f"and {len(snapshot.reviews)} reviews."
     )

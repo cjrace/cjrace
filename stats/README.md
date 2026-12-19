@@ -6,7 +6,7 @@ This builds the four cards on my [profile](../README.md) from my GitHub history.
 2. [`stats.py`](src/mystats/stats.py) turns them into anonymous monthly totals, kept in [`github-history.json`](../profile/data/github-history.json).
 3. [`cards.py`](src/mystats/cards.py) draws the cards from those totals.
 
-Private and organisation work is included only as totals. The build stops without writing anything if a repository name appears in the output.
+Private and organisation work is included only as totals. The build stops without writing anything if the full name of any repository it read (`owner/name`) appears in the output.
 
 ## What is counted
 
@@ -14,6 +14,7 @@ Private and organisation work is included only as totals. The build stops withou
 
 - **Contributions** are GitHub's own calendar total. Private work is included if that is switched on in my profile settings.
 - **Commits** are those on default branches plus those inside my merged pull requests. This is usually higher than GitHub's count, because a squash merge leaves only one commit on the default branch.
+- **Reviews** are counted once for each pull request, as GitHub does.
 - **Last 12 months** is this month and the 11 before it.
 - **Repositories contributed to** are those with a commit, pull request or review from me.
 
@@ -33,6 +34,7 @@ Private and organisation work is included only as totals. The build stops withou
 
 ## Limits
 
+- Private work is included if the token can read it. Otherwise it only counts towards contributions.
 - Commits outside a pull request are only seen on default branches. If they arrive there after the month they were written in has ended, their lines are not counted.
 - A commit is missed if its pull request takes more than about a year to merge.
 - A merged pull request's lines are all credited to me, even if someone else helped.
@@ -40,7 +42,7 @@ Private and organisation work is included only as totals. The build stops withou
 
 ## The history file
 
-Counts for a finished month or year can go up but never down. They go up when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
+Counts for a finished month or year can go up but never down. They go up when a pull request merges later, because the commits on its branch only become visible then. They never go down, so figures survive if I lose access to a repository. The longest streak and busiest day work the same way. Lines changed are fixed once the month has ended, so each run only reads the files of recent work.
 
 Changing what is counted therefore does not fully apply to finished months and years. To recalculate everything, increase `METHODOLOGY_VERSION` in [`history.py`](src/mystats/history.py). The next run then makes thousands of requests, and loses detail for repositories I can no longer read.
 
@@ -56,8 +58,18 @@ uv run ruff format
 uv run python tests/sample_data.py   # draws sample cards into out/
 ```
 
-To build the real cards, set `GITHUB_TOKEN` to a read-only token and run this from the repository root. Add `-v` to see progress and full errors, which can include private names.
+To build the real cards, set `GITHUB_TOKEN` and run this from the repository root. Add `-v` to see progress and full errors, which can include private names.
 
 ```bash
 uv run --project stats mystats --out profile/
 ```
+
+## The token
+
+The workflow reads GitHub with a fine-grained personal access token, saved as the `PROFILE_STATS_PAT` repository secret. It needs:
+
+- **Resource owner:** `cjrace`
+- **Repository access:** all repositories
+- **Permissions:** `Contents` and `Pull requests`, both read-only
+
+That covers all public repositories and my own private ones. A fine-grained token only works for one owner, so new work in an organisation's private repositories only counts towards contributions. The run prints a note if it could not read something.

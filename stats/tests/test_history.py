@@ -3,9 +3,11 @@ from datetime import UTC, date, datetime, timedelta
 from mystats import history as history_file
 from mystats.history import (
     METHODOLOGY_VERSION,
+    BusiestDay,
     History,
     MonthStats,
     RepoCounts,
+    Streak,
     YearStats,
     merge,
 )
@@ -125,6 +127,25 @@ def test_all_time_repositories_never_decrease():
     existing = make(date(2025, 3, 5), {}, repos_contributed_all_time=RepoCounts(own=5, org=2))
     fresh = make(date(2025, 3, 12), {}, repos_contributed_all_time=RepoCounts(own=4, org=3))
     assert merge(existing, fresh).repos_contributed_all_time == RepoCounts(own=5, org=3)
+
+
+def streak(days: int) -> Streak:
+    return Streak(days=days, start=date(2024, 1, 1), end=date(2024, 1, days))
+
+
+def test_streak_and_busiest_day_can_rise_but_never_fall():
+    low = {
+        "longest_streak": streak(3),
+        "busiest_day": BusiestDay(date=date(2024, 1, 1), contributions=5),
+    }
+    high = {
+        "longest_streak": streak(9),
+        "busiest_day": BusiestDay(date=date(2024, 2, 1), contributions=8),
+    }
+    for old, new in ((low, high), (high, low), (high, {}), ({}, high)):
+        merged = merge(make(date(2025, 3, 5), {}, **old), make(date(2025, 3, 12), {}, **new))
+        assert merged.longest_streak == high["longest_streak"]
+        assert merged.busiest_day == high["busiest_day"]
 
 
 def test_missing_file_reads_as_none(tmp_path):

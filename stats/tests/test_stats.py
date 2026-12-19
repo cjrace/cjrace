@@ -1,6 +1,6 @@
 from datetime import UTC, date, datetime
 
-from mystats.history import History, MonthStats
+from mystats.history import History, MonthStats, Streak
 from mystats.models import (
     Commit,
     FileChange,
@@ -188,13 +188,13 @@ def test_longest_streak():
         date(2024, 1, 5): 1,
         date(2024, 1, 6): 2,
     }
-    assert longest_streak(days) == (3, date(2024, 1, 4), date(2024, 1, 6))
-    assert longest_streak({}) == (0, None, None)
+    assert longest_streak(days) == Streak(days=3, start=date(2024, 1, 4), end=date(2024, 1, 6))
+    assert longest_streak({}) is None
 
 
 def test_summary_totals_and_last_twelve_months(snapshot):
     history = build_history(snapshot)
-    summary = summarise(history, snapshot.calendar)
+    summary = summarise(history)
     assert summary.as_of == date(2025, 6, 15)
     assert summary.all_time.prs_opened == 40
     assert summary.all_time.reviews == 30
@@ -211,7 +211,7 @@ def test_summary_totals_and_last_twelve_months(snapshot):
 
 def test_summary_of_empty_history():
     empty = History(updated=date(2025, 1, 1), account_created=date(2025, 1, 1))
-    summary = summarise(empty, {})
+    summary = summarise(empty)
     assert summary.languages == []
     assert summary.top_slot is None
     assert summary.records == []
@@ -228,14 +228,14 @@ def test_repositories_in_last_twelve_months_are_distinct_and_never_exceed_all_ti
 
 def test_first_timed_month_is_the_first_month_with_a_timestamped_event(snapshot):
     history = build_history(snapshot)
-    summary = summarise(history, snapshot.calendar)
+    summary = summarise(history)
     expected = min(k for k, m in history.months.items() if m.commits + m.prs_opened + m.reviews > 0)
     assert summary.first_timed_month == expected
 
 
 def test_busiest_single_day_record(snapshot):
     history = build_history(snapshot)
-    summary = summarise(history, snapshot.calendar)
+    summary = summarise(history)
     best = max(sorted(snapshot.calendar), key=lambda day: snapshot.calendar[day])
     record = next(r for r in summary.records if r.label == "Busiest single day")
     assert record.value == f"{best:%d %b %Y}"

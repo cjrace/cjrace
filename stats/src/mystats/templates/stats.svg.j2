@@ -1,0 +1,11 @@
+{% extends "_card.svg.j2" %}
+{% block body %}
+  <text x="300" y="58" class="muted" text-anchor="end">All time</text>
+  <text x="430" y="58" class="muted" text-anchor="end">Last 12 months</text>
+{% for row in rows %}
+  <circle cx="31" cy="{{ 75 + loop.index0 * 18 }}" r="4" fill="{{ row.color }}"/>
+  <text x="45" y="{{ 79 + loop.index0 * 18 }}" class="label">{{ row.label }}</text>
+  <text x="300" y="{{ 79 + loop.index0 * 18 }}" class="value" text-anchor="end">{{ row.all_time }}</text>
+  <text x="430" y="{{ 79 + loop.index0 * 18 }}" class="value" text-anchor="end">{{ row.recent }}</text>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "_card.svg.j2" %}
+{% block body %}
+{% for record in records %}
+  <text x="25" y="{{ record.y }}" class="muted">{{ record.label }}</text>
+  <text x="25" y="{{ record.y + 17 }}" class="big">{{ record.value }}</text>
+  <text x="25" y="{{ record.y + 31 }}" class="small">{{ record.detail }}</text>
+{% endfor %}
+{% if not records %}
+  <text x="25" y="90" class="label">No records yet.</text>
+{% endif %}
+{% endblock %}

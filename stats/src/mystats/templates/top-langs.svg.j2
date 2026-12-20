@@ -1,0 +1,13 @@
+{% extends "_card.svg.j2" %}
+{% block body %}
+{% if rows %}
+{% for row in rows %}
+  <text x="25" y="{{ row.y }}" class="label">{{ row.name }}</text>
+  <text x="{{ width - 25 }}" y="{{ row.y }}" class="value" text-anchor="end">{{ row.percent }}</text>
+  <rect x="25" y="{{ row.y + 6 }}" width="{{ bar_width }}" height="7" rx="3.5" fill="#3b4252"/>
+  <rect x="25" y="{{ row.y + 6 }}" width="{{ row.bar }}" height="7" rx="3.5" fill="{{ row.color }}"/>
+{% endfor %}
+{% else %}
+  <text x="25" y="90" class="label">No classified contributions yet.</text>
+{% endif %}
+{% endblock %}

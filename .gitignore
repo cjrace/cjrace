@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+out/
+
+# Local-only files: never commit
+.env
+.env.*
+.claude/
+SETUP.md

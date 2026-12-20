@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">{{ title }}</title>
+  <desc id="desc">{{ desc }}</desc>
+  <style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .header { font-size: 18px; font-weight: 600; fill: #81a1c1; }
+    .label { font-size: 13px; fill: #d8dee9; }
+    .value { font-size: 13px; font-weight: 600; fill: #eceff4; }
+    .big { font-size: 16px; font-weight: 600; fill: #88c0d0; }
+    .muted { font-size: 11px; fill: #8f9cb3; }
+    .small { font-size: 11px; fill: #8f9cb3; }
+  </style>
+{% for card in cards %}
+{{ card | safe }}
+{%- endfor %}
+</svg>
